@@ -1,0 +1,15 @@
+Python is a high-level, interpreted programming language.
+
+Variables are used to store data values. Python does not require
+explicit variable declarations.
+
+Python supports several built-in data types, including integers,
+floats, strings, booleans, lists, tuples, dictionaries, and sets.
+
+A function is a reusable block of code that performs a specific task.
+Functions are defined using the def keyword.
+
+A list is an ordered and mutable collection of elements.
+A tuple is ordered but immutable.
+
+A dictionary stores data in key-value pairs.

@@ -1,0 +1,40 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and API keys
+.env
+.env.*
+!.env.example
+secrets/
+*api_key*
+*secret*
+
+# Generated RAG indexes and vector stores
+data/rag_stores/
+data/rag_final_store/
+data/vector_store/
+data/*_store/
+
+# Python tools and temporary files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.log
+
+# Personal editor settings
+.idea/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
