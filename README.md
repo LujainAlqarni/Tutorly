@@ -27,7 +27,7 @@ Tutorly consists of several specialized agents and supporting components that wo
 | Component | Responsibility | Planned Technology |
 |---|---|---|
 | Curriculum Agent | Organizes educational content and creates a structured skill map. | Python, LLM API |
-| RAG System | Retrieves relevant information from educational sources. | LlamaIndex, FAISS, Sentence Transformers |
+| RAG System | Retrieves relevant information from educational sources using dense, sparse, and re-ranked retrieval. | LlamaIndex, FAISS, BM25, Sentence Transformers |
 | Question Generation Agent | Generates questions, options, correct answers, and explanations using retrieved context. | Python, OpenAI API |
 | Verification Agent | Independently verifies generated questions, answers, and supporting evidence. | Python, Gemini API |
 | Tutor Agent | Explains incorrect answers and provides personalized feedback. | Python, LLM API |
@@ -44,46 +44,73 @@ The project is divided into the following development phases.
 
 ### Phase 1 – Knowledge Base and RAG System
 
-**Status: Completed**
+**Status: Implemented**
 
-The RAG (Retrieval-Augmented Generation) component provides educational context to the AI agents by retrieving relevant information from curated learning sources.
+The RAG (Retrieval-Augmented Generation) system provides educational context to Tutorly's agents by retrieving relevant information from curated learning sources. It maintains a separate knowledge index for each subject and automatically discovers subject folders inside `data/sources/`.
 
 **Implemented functionality:**
-- Loading educational content from web URLs.
+- Automatic discovery of subject folders inside `data/sources/` (the `shared` folder is handled separately).
+- Loading educational content from web URLs listed in `urls.json`.
 - Loading local PDF and TXT files.
 - Extracting web content using Trafilatura.
 - Extracting PDF text using PyPDF.
-- Splitting documents into smaller chunks.
-- Generating embeddings using a local Sentence Transformers model.
-- Storing and retrieving vectors using FAISS.
-- Searching within subject-specific knowledge bases.
-- Including shared educational sources in every subject's knowledge base.
-- Supporting incremental indexing for newly added sources.
+- Splitting documents into chunks using LlamaIndex `SentenceSplitter`.
+- Generating embeddings locally using Hugging Face Sentence Transformers.
+- Dense retrieval using FAISS.
+- Sparse keyword retrieval using BM25.
+- Combining dense and sparse retrieval rankings using Reciprocal Rank Fusion (RRF).
+- Re-ranking retrieved candidates using a local Cross-Encoder model (optional through configuration).
+- Returning the top relevant chunks with source metadata.
+- Maintaining separate indexes for each subject.
+- Including shared educational sources in each subject's knowledge base.
+- Persisting FAISS and BM25 index data locally.
+- Tracking source content and indexing configuration with SHA256 manifests.
+- Reusing saved indexes when no source or indexing-configuration changes are detected.
+- Rebuilding the affected subject index when its sources or index configuration change, keeping FAISS and BM25 synchronized.
+
+**RAG Architecture:**
+
+1. Load and extract subject-specific and shared sources.
+2. Split documents into overlapping text chunks.
+3. Generate local embeddings for the chunks.
+4. Retrieve candidates using FAISS dense search and BM25 keyword search.
+5. Merge the ranked results using RRF when hybrid search is enabled.
+6. Optionally re-rank candidates using a Cross-Encoder.
+7. Return the top results with their source metadata.
 
 **Technologies:**
 
 | Technology | Purpose |
 |---|---|
-| LlamaIndex | Document processing, indexing, and retrieval |
+| LlamaIndex | Document processing, chunking, indexing, and retrieval |
+| Hugging Face Sentence Transformers | Local embedding and Cross-Encoder models |
+| BAAI/bge-small-en-v1.5 | Improved English embedding model |
+| sentence-transformers/all-MiniLM-L6-v2 | Baseline embedding model |
+| FAISS (CPU) | Dense vector retrieval |
+| rank-bm25 | Sparse keyword retrieval |
+| cross-encoder/ms-marco-MiniLM-L-6-v2 | Local candidate re-ranking |
 | Trafilatura | Web content extraction |
 | PyPDF | PDF text extraction |
-| Sentence Transformers | Text embeddings |
-| all-MiniLM-L6-v2 | Embedding model |
-| FAISS | Vector storage and similarity search |
 | Python | Pipeline implementation |
 
 **RAG Configuration:**
 
-| Parameter | Value |
-|---|---|
-| Embedding Model | sentence-transformers/all-MiniLM-L6-v2 |
-| Chunk Size | 128 |
-| Chunk Overlap | 25 |
-| Top-K Retrieval | 3 |
+The configuration supports two profiles. The default profile is `improved`.
+
+| Parameter | Baseline Profile | Improved Profile (Default) |
+|---|---|---|
+| Embedding Model | `sentence-transformers/all-MiniLM-L6-v2` | `BAAI/bge-small-en-v1.5` |
+| Chunk Size | 128 | 400 |
+| Chunk Overlap | 25 | 60 |
+| Hybrid Search (FAISS + BM25) | Disabled | Enabled |
+| Cross-Encoder Re-ranking | Disabled | Enabled by default; can be disabled |
+| Final Top-K | 3 | 3 |
+
+The Cross-Encoder runs locally on CPU. The number of dense and BM25 retrieval candidates can also be configured through environment variables.
 
 **Knowledge Base Organization:**
 
-Each subject has its own collection of educational sources and its own vector index. Shared sources are automatically included in every subject's knowledge base.
+Each subject has its own source directory and persisted index. Shared sources are included when building each subject's knowledge base; they are not treated as a separate subject index.
 
 Example:
 
@@ -109,17 +136,30 @@ data/
     └── deep_learning/
 ```
 
-The `sources` directory contains the original educational materials. The `rag_stores` directory contains generated vector indexes and is created locally.
+The `sources` directory contains the original educational materials. The `rag_stores` directory contains locally generated index files and manifests; it is not intended to be committed to Git.
 
 **Adding a New Subject:**
 
 1. Create a new subject folder inside `data/sources/`.
-2. Create a `files/` folder inside it.
-3. Create a `urls.json` file containing the subject's source URLs.
-4. Add PDF or TXT files if needed.
-5. Run the RAG pipeline and select the new subject to build its index.
+2. Add a `files/` folder for PDF or TXT files.
+3. Add a `urls.json` file containing a JSON list of source URLs (use `[]` if there are no URLs).
+4. Run the automatic indexing command. The new subject folder is discovered automatically; no subject list needs to be edited manually.
 
-New sources can be indexed without regenerating embeddings for unchanged sources. If an existing source is modified or removed, the affected subject index may need to be rebuilt.
+**Indexing and Updates:**
+
+Run the following command from the project root:
+
+```bash
+python -m tests.test_final_rag
+```
+
+The script discovers all subject folders and checks each subject index:
+- If an index exists and neither its sources nor indexing configuration have changed, the saved index is reused.
+- If a source is added, modified, or deleted, the affected subject index is rebuilt so that FAISS and BM25 remain synchronized.
+- If the embedding or chunking/index configuration changes, the subject index must be rebuilt.
+- Changes to shared sources are included when the subject indexes are checked and updated.
+
+The indexing command prepares or updates the knowledge indexes; it does not prompt for a retrieval query. Retrieval is invoked separately by components such as the Question Generation Agent or dedicated retrieval tests.
 
 ### Phase 2 – Curriculum Agent
 
@@ -319,8 +359,11 @@ Evaluate the complete system and measure its performance.
 |---|---|
 | Programming Language | Python |
 | RAG Framework | LlamaIndex |
-| Embedding Model | Sentence Transformers |
-| Vector Database | FAISS |
+| Embedding Models | Hugging Face Sentence Transformers (BGE / MiniLM) |
+| Dense Retrieval | FAISS (CPU) |
+| Sparse Retrieval | BM25 (`rank-bm25`) |
+| Result Fusion | Reciprocal Rank Fusion (RRF) |
+| Re-ranking | Sentence Transformers Cross-Encoder |
 | Web Extraction | Trafilatura |
 | PDF Processing | PyPDF |
 | Question Generation | OpenAI API |
@@ -394,17 +437,15 @@ Activate it on Windows:
 
 pip install -r requirements.txt
 
-4. Build the RAG Index
+4. Build or Update All RAG Indexes
 
-Run:
+Run the automatic indexing script from the project root:
 
-python -m rag.final_pipeline
+```bash
+python -m tests.test_final_rag
+```
 
-Enter the subject name when prompted, for example:
-
-python
-
-The system will build or update the selected subject's index.
+The script discovers all subject folders under `data/sources/` and builds or updates their indexes. Existing indexes are reused when no source or indexing-configuration changes are detected.
 
 ## 5. Add Educational Sources
 

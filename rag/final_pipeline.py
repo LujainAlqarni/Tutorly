@@ -1,10 +1,15 @@
+"""Subject-specific RAG pipeline: FAISS dense retrieval + BM25 + RRF + reranking."""
+
 import hashlib
 import json
+import pickle
+import re
 import shutil
-
 from pathlib import Path
 
 import faiss
+from rank_bm25 import BM25Okapi
+from sentence_transformers import CrossEncoder
 
 from llama_index.core import (
     Document,
@@ -13,8 +18,8 @@ from llama_index.core import (
     VectorStoreIndex,
     load_index_from_storage,
 )
-
 from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.schema import TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.vector_stores.faiss import FaissVectorStore
 
@@ -28,310 +33,374 @@ from rag.config import (
     CHUNK_SIZE,
     CHUNK_OVERLAP,
     TOP_K,
+    DENSE_CANDIDATES,
+    BM25_CANDIDATES,
+    RRF_K,
+    HYBRID_SEARCH_ENABLED,
+    RERANKING_ENABLED,
+    RERANKER_MODEL,
+    RERANKER_DEVICE,
+    INDEX_SCHEMA_VERSION,
 )
-
 from rag.loader import load_subject_documents
 
-# ==========================================
-# 1. MODEL SETUP
-# ==========================================
+_EMBED_MODEL_NAME = None
+_RERANKER = None
 
 
 def setup_model():
-    Settings.embed_model = HuggingFaceEmbedding(model_name=EMBEDDING_MODEL)
-
-
-# ==========================================
-# 2. SUBJECT PATHS
-# ==========================================
+    """Load the configured local embedding model on CPU."""
+    global _EMBED_MODEL_NAME
+    if _EMBED_MODEL_NAME != EMBEDDING_MODEL:
+        Settings.embed_model = HuggingFaceEmbedding(
+            model_name=EMBEDDING_MODEL, device="cpu"
+        )
+        _EMBED_MODEL_NAME = EMBEDDING_MODEL
+    return Settings.embed_model
 
 
 def get_subject_store(subject):
-
     if subject not in SUBJECTS:
-        raise ValueError(
-            f"Unknown subject: {subject}. " f"Available subjects: {SUBJECTS}"
-        )
-
+        raise ValueError(f"Unknown subject: {subject}. Available subjects: {SUBJECTS}")
     return STORES_DIR / subject
 
 
 def get_manifest_path(subject):
-
     return get_subject_store(subject) / "manifest.json"
 
 
-# ==========================================
-# 3. SOURCE HASHING
-# ==========================================
+def get_bm25_path(subject):
+    return get_subject_store(subject) / "bm25_store.pkl"
 
 
 def calculate_hash(text):
-
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _config_signature():
+    payload = {
+        "schema": INDEX_SCHEMA_VERSION,
+        "embedding_model": EMBEDDING_MODEL,
+        "chunk_size": CHUNK_SIZE,
+        "chunk_overlap": CHUNK_OVERLAP,
+    }
+    return calculate_hash(json.dumps(payload, sort_keys=True))
+
+
 def create_manifest(documents):
-
     manifest = {}
-
     for document in documents:
-
         source_id = document["source_id"]
-
         manifest[source_id] = {
             "source": document["source"],
             "hash": calculate_hash(document["text"]),
         }
-
     return manifest
 
 
 def read_manifest(subject):
-
     path = get_manifest_path(subject)
-
     if not path.exists():
         return {}
-
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
 
 
 def save_manifest(subject, manifest):
-
     path = get_manifest_path(subject)
-
     path.parent.mkdir(parents=True, exist_ok=True)
-
     path.write_text(
         json.dumps(manifest, indent=4, ensure_ascii=False), encoding="utf-8"
     )
 
 
-# ==========================================
-# 4. LOAD DOCUMENTS FOR A SUBJECT
-# ==========================================
-
-
 def get_documents(subject):
-
-    subject_dir = SOURCES_DIR / subject
-
+    if subject not in SUBJECTS:
+        raise ValueError(f"Unsupported subject: {subject}")
     return load_subject_documents(
-        subject_dir=subject_dir, shared_dir=SHARED_SOURCES_DIR
+        subject_dir=SOURCES_DIR / subject, shared_dir=SHARED_SOURCES_DIR
     )
 
 
 def convert_to_llama_documents(documents, subject):
-
-    result = []
-
-    for item in documents:
-
-        result.append(
-            Document(
-                text=item["text"],
-                metadata={
-                    "source": item["source"],
-                    "source_id": item["source_id"],
-                    "subject": subject,
-                },
-            )
+    return [
+        Document(
+            text=item["text"],
+            metadata={
+                "source": item["source"],
+                "source_id": item["source_id"],
+                "subject": subject,
+            },
         )
-
-    return result
-
-
-# ==========================================
-# 5. LOAD EXISTING INDEX
-# ==========================================
+        for item in documents
+    ]
 
 
-def load_index(subject):
+def _tokenize(text):
+    # English-oriented tokenizer; keeps technical tokens such as C++, train_test_split.
+    return re.findall(r"[a-zA-Z0-9_+#.-]+", text.lower())
 
-    setup_model()
 
-    store_path = get_subject_store(subject)
+def _build_bm25_store(nodes, subject):
+    payload = [
+        {
+            "id": node.node_id,
+            "text": node.get_content(),
+            "metadata": dict(node.metadata),
+        }
+        for node in nodes
+    ]
+    tokenized = [_tokenize(item["text"]) for item in payload]
+    bm25_data = {"nodes": payload, "tokenized_corpus": tokenized}
+    path = get_bm25_path(subject)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as file:
+        pickle.dump(bm25_data, file, protocol=pickle.HIGHEST_PROTOCOL)
 
-    if not store_path.exists():
-        raise FileNotFoundError(f"No index found for {subject}. " f"Build it first.")
 
-    vector_store = FaissVectorStore.from_persist_dir(str(store_path))
+def _load_bm25_store(subject):
+    path = get_bm25_path(subject)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"BM25 index for '{subject}' is missing. Rebuild with build_index(..., force_rebuild=True)."
+        )
+    with path.open("rb") as file:
+        data = pickle.load(file)
+    retriever = BM25Okapi(data["tokenized_corpus"])
+    return data["nodes"], retriever
 
-    storage_context = StorageContext.from_defaults(
-        vector_store=vector_store, persist_dir=str(store_path)
+
+def _make_stable_nodes(documents):
+    splitter = SentenceSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
     )
+    nodes = splitter.get_nodes_from_documents(documents)
+    for node in nodes:
+        source_id = node.metadata.get("source_id", "")
+        text_hash = calculate_hash(node.get_content())
+        node.id_ = calculate_hash(f"{source_id}|{text_hash}")
+    return nodes
 
-    index = load_index_from_storage(storage_context)
 
-    print(f"Loaded index for: {subject}")
-
+def _build_faiss_index(nodes):
+    dimension = len(Settings.embed_model.get_text_embedding("dimension check"))
+    faiss_index = faiss.IndexFlatL2(dimension)
+    vector_store = FaissVectorStore(faiss_index=faiss_index)
+    storage_context = StorageContext.from_defaults(vector_store=vector_store)
+    index = VectorStoreIndex(
+        nodes,
+        storage_context=storage_context,
+        show_progress=True,
+    )
     return index
 
 
-# ==========================================
-# 6. BUILD OR UPDATE SUBJECT INDEX
-# ==========================================
+def load_index(subject):
+    """Load the subject's persisted FAISS index after validating its config."""
+    setup_model()
+    store_path = get_subject_store(subject)
+    manifest = read_manifest(subject)
+    if not (store_path / "index_store.json").exists():
+        raise FileNotFoundError(f"No index found for {subject}. Build it first.")
+    if manifest.get("_index_config") != _config_signature():
+        raise RuntimeError(
+            f"The saved index for '{subject}' was built with a different embedding/chunk configuration. "
+            "Run build_index(subject, force_rebuild=True) before retrieval."
+        )
+
+    vector_store = FaissVectorStore.from_persist_dir(str(store_path))
+    storage_context = StorageContext.from_defaults(
+        vector_store=vector_store, persist_dir=str(store_path)
+    )
+    index = load_index_from_storage(storage_context)
+    print(f"Loaded index for: {subject}")
+    return index
 
 
 def build_index(subject, force_rebuild=False):
+    """Build or safely reuse a subject index.
 
+    Any source change triggers a full rebuild so FAISS and BM25 remain synchronized.
+    If no source/config change exists, the persisted indexes are reused.
+    """
     if subject not in SUBJECTS:
         raise ValueError(f"Unsupported subject: {subject}")
 
     setup_model()
-
-    print(f"\nBuilding RAG index for: {subject}")
-
-    # Load subject sources + shared sources
+    print(f"\nBuilding RAG index for: {subject} [{EMBEDDING_MODEL}]")
     raw_documents = get_documents(subject)
-
     if not raw_documents:
         raise ValueError(f"No sources found for subject: {subject}")
 
     current_manifest = create_manifest(raw_documents)
     old_manifest = read_manifest(subject)
-
     store_path = get_subject_store(subject)
+    index_exists = (store_path / "index_store.json").exists()
+    config_changed = old_manifest.get("_index_config") != _config_signature()
+    source_changed = {
+        k: v["hash"] for k, v in old_manifest.items() if not k.startswith("_")
+    } != {k: v["hash"] for k, v in current_manifest.items()}
 
-    store_exists = store_path.exists() and (store_path / "index_store.json").exists()
+    print("\n--- INDEX DEBUG INFO ---")
+    print("Index exists:", index_exists)
+    print("Config changed:", config_changed)
+    print("Source changed:", source_changed)
 
-    old_ids = set(old_manifest.keys())
-    current_ids = set(current_manifest.keys())
+    print("Old config:", old_manifest.get("_index_config"))
+    print("Current config:", _config_signature())
 
-    changed_ids = {
-        source_id
-        for source_id in old_ids & current_ids
-        if old_manifest[source_id]["hash"] != current_manifest[source_id]["hash"]
+    old_sources = {
+        k: v["hash"] for k, v in old_manifest.items() if not k.startswith("_")
     }
 
-    new_ids = current_ids - old_ids
-    removed_ids = old_ids - current_ids
+    new_sources = {k: v["hash"] for k, v in current_manifest.items()}
 
-    # Decide whether to rebuild or update
-    must_rebuild = (
-        force_rebuild or not store_exists or bool(changed_ids) or bool(removed_ids)
+    print("Old source count:", len(old_sources))
+    print("Current source count:", len(new_sources))
+
+    print("Added sources:", set(new_sources) - set(old_sources))
+    print("Deleted sources:", set(old_sources) - set(new_sources))
+    print(
+        "Modified sources:",
+        [
+            key
+            for key in set(old_sources) & set(new_sources)
+            if old_sources[key] != new_sources[key]
+        ],
     )
 
-    if must_rebuild:
+    print("--- END DEBUG INFO ---\n")
 
-        print("Creating a fresh index...")
-
-        if store_path.exists():
-            shutil.rmtree(store_path)
-
-        documents = convert_to_llama_documents(raw_documents, subject)
-
-        splitter = SentenceSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
-
-        dimension = len(Settings.embed_model.get_text_embedding("dimension check"))
-
-        faiss_index = faiss.IndexFlatL2(dimension)
-
-        vector_store = FaissVectorStore(faiss_index=faiss_index)
-
-        storage_context = StorageContext.from_defaults(vector_store=vector_store)
-
-        index = VectorStoreIndex.from_documents(
-            documents,
-            storage_context=storage_context,
-            transformations=[splitter],
-            show_progress=True,
-        )
-
-        store_path.mkdir(parents=True, exist_ok=True)
-
-        index.storage_context.persist(persist_dir=str(store_path))
-
-        save_manifest(subject, current_manifest)
-
-        print("Index created successfully!")
-
-        return index
-
-    # No new sources
-    if not new_ids:
-
-        print("No new or changed sources found.")
-        print("Using the existing index.")
-
+    if not force_rebuild and index_exists and not config_changed and not source_changed:
+        print("No source or index-configuration changes. Reusing saved indexes.")
         return load_index(subject)
 
-    # Add only new documents
-    print("New sources detected:", len(new_ids))
+    print("Rebuilding FAISS and BM25 indexes to keep them synchronized...")
+    if store_path.exists():
+        shutil.rmtree(store_path)
+    store_path.mkdir(parents=True, exist_ok=True)
 
-    new_documents = [item for item in raw_documents if item["source_id"] in new_ids]
+    documents = convert_to_llama_documents(raw_documents, subject)
+    nodes = _make_stable_nodes(documents)
+    if not nodes:
+        raise ValueError(f"No chunks were produced for subject: {subject}")
 
-    documents = convert_to_llama_documents(new_documents, subject)
-
-    splitter = SentenceSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
-
-    new_nodes = splitter.get_nodes_from_documents(documents)
-
-    index = load_index(subject)
-
-    index.insert_nodes(new_nodes)
-
+    index = _build_faiss_index(nodes)
     index.storage_context.persist(persist_dir=str(store_path))
+    _build_bm25_store(nodes, subject)
 
+    current_manifest["_index_config"] = _config_signature()
+    current_manifest["_index_profile"] = {
+        "embedding_model": EMBEDDING_MODEL,
+        "chunk_size": CHUNK_SIZE,
+        "chunk_overlap": CHUNK_OVERLAP,
+    }
     save_manifest(subject, current_manifest)
-
-    print("New sources added successfully!")
-
+    print(f"Index created successfully: {len(nodes)} chunks")
     return index
 
 
-# ==========================================
-# 7. RETRIEVAL
-# ==========================================
+def _dense_results(query, index, candidate_count):
+    retriever = index.as_retriever(similarity_top_k=candidate_count)
+    return retriever.retrieve(query)
+
+
+def _rrf_merge(dense_results, sparse_nodes, rrf_k=RRF_K):
+    """Reciprocal Rank Fusion; avoids comparing incompatible raw score scales."""
+    merged = {}
+    for rank, result in enumerate(dense_results, start=1):
+        node = result.node
+        key = node.node_id
+        merged.setdefault(
+            key, {"node": node, "rrf_score": 0.0, "dense_score": result.score}
+        )
+        merged[key]["rrf_score"] += 1.0 / (rrf_k + rank)
+
+    for rank, item in enumerate(sparse_nodes, start=1):
+        key = item["id"]
+        node = TextNode(
+            id_=key,
+            text=item["text"],
+            metadata=item["metadata"],
+        )
+        merged.setdefault(key, {"node": node, "rrf_score": 0.0, "dense_score": None})
+        merged[key]["rrf_score"] += 1.0 / (rrf_k + rank)
+
+    return sorted(merged.values(), key=lambda item: item["rrf_score"], reverse=True)
+
+
+def _get_reranker():
+    global _RERANKER
+    if _RERANKER is None:
+        print(f"Loading local reranker on {RERANKER_DEVICE}: {RERANKER_MODEL}")
+        _RERANKER = CrossEncoder(RERANKER_MODEL, device=RERANKER_DEVICE)
+    return _RERANKER
 
 
 def retrieve(query, subject, index=None, top_k=TOP_K):
-
+    """Retrieve relevant chunks; return the same dict keys used by QuestionWriter."""
+    if not query or not query.strip():
+        raise ValueError("query must be a non-empty string")
+    if subject not in SUBJECTS:
+        raise ValueError(f"Unsupported subject: {subject}")
     if index is None:
         index = load_index(subject)
 
-    retriever = index.as_retriever(similarity_top_k=top_k)
+    dense_results = _dense_results(
+        query, index, DENSE_CANDIDATES if HYBRID_SEARCH_ENABLED else top_k
+    )
 
-    results = retriever.retrieve(query)
+    if HYBRID_SEARCH_ENABLED:
+        bm25_nodes, bm25 = _load_bm25_store(subject)
+        sparse_scores = bm25.get_scores(_tokenize(query))
+        sparse_order = sorted(
+            range(len(sparse_scores)), key=lambda i: sparse_scores[i], reverse=True
+        )[:BM25_CANDIDATES]
+        sparse_results = [bm25_nodes[i] for i in sparse_order if sparse_scores[i] > 0]
+        candidates = _rrf_merge(dense_results, sparse_results)
+    else:
+        candidates = [
+            {"node": item.node, "rrf_score": 0.0, "dense_score": item.score}
+            for item in dense_results
+        ]
 
-    retrieved_chunks = []
+    if RERANKING_ENABLED and candidates:
+        reranker = _get_reranker()
+        pairs = [(query, item["node"].get_content()) for item in candidates]
+        scores = reranker.predict(pairs, show_progress_bar=False)
+        for item, score in zip(candidates, scores):
+            item["rerank_score"] = float(score)
+        candidates.sort(key=lambda item: item["rerank_score"], reverse=True)
 
-    for result in results:
-
-        retrieved_chunks.append(
+    results = []
+    for item in candidates[:top_k]:
+        node = item["node"]
+        results.append(
             {
-                "text": result.node.get_content(),
-                "source": result.node.metadata.get("source"),
-                "subject": result.node.metadata.get("subject"),
-                "score": result.score,
+                "text": node.get_content(),
+                "source": node.metadata.get("source"),
+                "subject": node.metadata.get("subject"),
+                "score": item.get(
+                    "rerank_score", item.get("rrf_score", item.get("dense_score"))
+                ),
+                "dense_score": item.get("dense_score"),
+                "rrf_score": item.get("rrf_score"),
+                "rerank_score": item.get("rerank_score"),
             }
         )
+    return results
 
-    return retrieved_chunks
-
-
-# ==========================================
-# 8. QUICK TEST
-# ==========================================
 
 if __name__ == "__main__":
-
-    subject = input("Enter subject (python, machine_learning, deep_learning ...): ")
-    index = build_index(subject)
-
-    question = "How do we define a function in Python?"
-
-    results = retrieve(query=question, subject=subject, index=index)
-
-    print("\nQuestion:", question)
-
-    for number, result in enumerate(results, start=1):
-
-        print(f"\nResult {number}")
-        print("Subject:", result["subject"])
+    selected_subject = input(f"Enter subject {SUBJECTS}: ").strip().lower()
+    subject_index = build_index(selected_subject)
+    question = input("Enter a retrieval query: ").strip()
+    for rank, result in enumerate(
+        retrieve(question, selected_subject, subject_index), start=1
+    ):
+        print(f"\nResult {rank} | {result['score']}")
         print("Source:", result["source"])
-        print("Text:", result["text"][:500])
-
-
-# Then run the following command to test the retrieval: python -m rag.final_pipeline
+        print("Text:", result["text"][:1000])

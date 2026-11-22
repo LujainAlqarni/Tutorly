@@ -1,1 +1,16 @@
-[]
+[
+    
+
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/index.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic07/topic7_pca_clustering.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic08/topic08_sgd_hashing_vowpal_wabbit.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic09/topic9_part1_time_series_python.html",
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic10/topic10_gradient_boosting.html"
+
+]
