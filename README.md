@@ -28,7 +28,7 @@ Tutorly consists of several specialized agents and supporting components that wo
 |---|---|---|
 | Curriculum Agent | Organizes educational content and creates a structured skill map. | Python, LLM API |
 | RAG System | Retrieves relevant information from educational sources using dense, sparse, and re-ranked retrieval. | LlamaIndex, FAISS, BM25, Sentence Transformers |
-| Question Generation Agent | Generates questions, options, correct answers, and explanations using retrieved context. | Python, OpenAI API |
+| Question Generation Agent | Generates questions, options, correct answers, and explanations using retrieved context. | Python, Gemini API, Pydantic |
 | Verification Agent | Independently verifies generated questions, answers, and supporting evidence. | Python, Gemini API |
 | Tutor Agent | Explains incorrect answers and provides personalized feedback. | Python, LLM API |
 | Assessment Engine | Evaluates student responses and updates learning progress. | Python |
@@ -194,22 +194,66 @@ A structured skill map that represents the learning content and its relationship
 
 ### Phase 3 – Question Generation Agent
 
-**Status: Planned**
+**Status: Implemented**
 
-This agent will generate questions based on the student's selected subject, target skill, and retrieved educational context.
+The Question Generation Agent generates educational assessment questions using learning objectives and relevant context retrieved from the RAG system.
 
-**Expected responsibilities:**
-- Receive the target skill and learning objective.
-- Retrieve relevant context from the RAG system.
-- Generate questions and multiple-choice options.
-- Provide the correct answer and explanation.
-- Generate questions at appropriate difficulty levels.
+**Implemented functionality:**
+- Retrieves relevant educational context from the existing RAG pipeline.
+- Generates structured questions using the Gemini API.
+- Supports Multiple Choice Questions (MCQ) and True/False questions.
+- Supports Easy, Medium, and Hard difficulty levels.
+- Generates between 1 and 5 questions per batch (default: 5).
+- Provides four options for MCQs and two options for True/False questions.
+- Provides a correct answer and an explanation for each question.
+- Includes supporting evidence quotations from the retrieved context.
+- Validates the generated question structure, answer options, and evidence quotations.
+- Supports configurable question language.
 
-**Planned technologies:**
-- Python
-- OpenAI API
-- LlamaIndex
-- Pydantic
+**Question Generation Workflow:**
+
+1. Receive the subject, skill, learning objective, difficulty, and question type.
+2. Retrieve relevant context from RAG if context has not already been provided.
+3. Build the generation prompt using the requested parameters and retrieved context.
+4. Send the prompt to Gemini.
+5. Parse the structured response using Pydantic.
+6. Validate the generated questions and evidence.
+7. Return the validated question batch.
+
+**Technologies:**
+
+| Technology | Purpose |
+|---|---|
+| Python | Agent implementation |
+| Google Gen AI SDK | Gemini API integration |
+| Gemini | Question generation |
+| Pydantic | Structured output validation |
+| python-dotenv | Local environment configuration |
+| Existing RAG Pipeline | Educational context retrieval |
+
+**Configuration:**
+
+The agent reads its configuration from a local `.env` file. Each developer must provide their own Gemini API key.
+
+```env
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.1-flash-lite
+```
+
+Never commit the `.env` file or personal API keys to GitHub. Use `.env.example` as the configuration template.
+
+**Running the Integration Test:**
+
+```bash
+python -m tests.test_question_writer
+```
+
+The current test retrieves Python learning content about Lists and Tuples and attempts to generate five Easy MCQs in English.
+
+**Validation Notes:**
+
+Evidence validation checks whether each generated quotation appears as a contiguous sequence in the retrieved context after text normalization. This confirms quotation matching, but does not independently establish the factual correctness of the generated question or answer.
 
 ### Phase 4 – Verification Agent
 
@@ -366,7 +410,7 @@ Evaluate the complete system and measure its performance.
 | Re-ranking | Sentence Transformers Cross-Encoder |
 | Web Extraction | Trafilatura |
 | PDF Processing | PyPDF |
-| Question Generation | OpenAI API |
+| Question Generation | Gemini API (Google Gen AI SDK) |
 | Question Verification | Gemini API |
 | Backend | FastAPI (planned) |
 | Database | SQLite / MySQL (to be finalized) |
@@ -389,20 +433,19 @@ Tutorly/
 │   │
 │   └── rag_stores/
 │
+├── agents/
+│   ├── __init__.py
+│   └── question_writer.py
+|
 ├── rag/
 │   ├── config.py
 │   ├── loader.py
 │   └── final_pipeline.py
 │
-├── experiments/
-│   ├── custom_rag/
-│   ├── llamaindex_rag/
-│   ├── extraction/
-│   ├── legacy_tests/
-│   └── data/
 │
 ├── tests/
-│   └── test_final_rag.py
+│   ├── test_final_rag.py
+│   └── test_question_writer.py
 │
 ├── requirements.txt
 ├── .gitignore
