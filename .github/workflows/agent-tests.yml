@@ -22,4 +22,6 @@ jobs:
           tests.test_agents_regressions
           tests.test_orchestration
           tests.test_shared_database
+          tests.test_history
+          tests.test_history_regressions
           assessment.tests.test_assessment -v

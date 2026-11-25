@@ -15,18 +15,6 @@ class SharedDatabaseStore:
         self.path = str(path)
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         init_db(self.path)
-        with closing(self._connect()) as connection:
-            connection.executescript('''
-                CREATE TABLE IF NOT EXISTS orchestration_sessions(
-                    id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL,
-                    student_id INTEGER NOT NULL REFERENCES students(student_id), curriculum_version INTEGER NOT NULL);
-                CREATE TABLE IF NOT EXISTS orchestration_question_map(
-                    private_id TEXT PRIMARY KEY, canonical_id TEXT NOT NULL REFERENCES questions(question_id));
-                CREATE TABLE IF NOT EXISTS orchestration_skill_map(
-                    curriculum_id TEXT NOT NULL, version INTEGER NOT NULL, skill_key TEXT NOT NULL,
-                    canonical_id INTEGER NOT NULL REFERENCES skills(skill_id),
-                    PRIMARY KEY(curriculum_id,version,skill_key));
-            ''')
 
     def _connect(self):
         connection = sqlite3.connect(self.path, timeout=30, isolation_level=None)

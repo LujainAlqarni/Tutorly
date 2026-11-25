@@ -28,7 +28,8 @@ def _strict_schema(schema):
 
 class OpenRouterClient:
     def __init__(self, model=None, api_key=None, timeout=None, reasoning=None,
-                 transport=None, retries=2, sleep=time.sleep, base_url=None):
+                 transport=None, retries=2, sleep=time.sleep, base_url=None, usage_observer=None):
+        self.usage_observer = usage_observer
         self.model = os.getenv('OPENROUTER_MODEL') if model is None else model
         self.api_key = os.getenv('OPENROUTER_API_KEY') if api_key is None else api_key
         self.timeout = float(os.getenv('OPENROUTER_TIMEOUT', '45') if timeout is None else timeout)
@@ -82,7 +83,17 @@ class OpenRouterClient:
                 content = message['content']
                 if not isinstance(content, str) or not content.strip():
                     raise ValueError('empty response')
-                return schema.model_validate_json(content)
+                result = schema.model_validate_json(content)
+                if self.usage_observer is not None:
+                    try:
+                        usage = payload.get('usage')
+                        usage = usage if isinstance(usage, dict) else {}
+                        self.usage_observer({'input_tokens': usage.get('prompt_tokens'),
+                            'output_tokens': usage.get('completion_tokens'), 'cost': usage.get('cost'),
+                            'request_attempts': attempt+1})
+                    except Exception:
+                        pass
+                return result
             except Exception:
                 raise OpenRouterError('OpenRouter request or structured response failed') from None
         raise OpenRouterError('OpenRouter request failed')

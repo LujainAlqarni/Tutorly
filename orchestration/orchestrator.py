@@ -1,5 +1,6 @@
 """Coordinate approved practice batches and atomic, replay-safe grading."""
 from uuid import uuid4
+from .tracing import traced
 
 from agents.contracts import Curriculum, VerificationResult
 from agents.curriculum_agent import CurriculumAgent
@@ -21,9 +22,10 @@ class OrchestrationError(RuntimeError):
 
 
 class LearningOrchestrator:
-    def __init__(self, *, store, retriever, writer, verifier, assessment=None, tutor=None, max_generation_attempts=3):
+    def __init__(self, *, store, retriever, writer, verifier, assessment=None, tutor=None, max_generation_attempts=3, history=None):
         if type(max_generation_attempts) is not int or not 1 <= max_generation_attempts <= 5:
             raise ValueError('max_generation_attempts must be in 1..5')
+        self.history = history
         self.store = store
         self.retriever = retriever
         self.writer = writer
@@ -31,6 +33,11 @@ class LearningOrchestrator:
         self.assessment = assessment if assessment is not None else ExistingAssessment()
         self.tutor = tutor
         self.max_generation_attempts = max_generation_attempts
+
+    def _execute(self, component, operation, function, *, metadata=None):
+        if self.history is None:
+            return function()
+        return self.history.call(component, operation, function, metadata=metadata)
 
     def _read(self, session_id):
         if not isinstance(session_id, str) or not session_id.strip():
@@ -84,12 +91,13 @@ class LearningOrchestrator:
             pending_batch=self._batch_view(record.pending) if record.pending else None,
             completed_batches=len(record.completed), performance=skill_accuracy(_state(record.progress)))
 
+    @traced('generate_batch')
     def generate_batch(self, session_id):
         version, record = self._read(session_id)
         if record.pending:
             return self._batch_view(record.pending)
         try:
-            skill_id, difficulty = self.assessment.select(record.progress, record.curriculum)
+            skill_id, difficulty = self._execute('adaptation', 'select_skill', lambda: self.assessment.select(record.progress, record.curriculum))
             skills = {s.id: s for t in record.curriculum.topics for s in t.skills}
             skill = skills[skill_id]
             if difficulty not in ('easy', 'medium', 'hard'):
@@ -100,17 +108,18 @@ class LearningOrchestrator:
         except Exception:
             raise OrchestrationError('adaptation', 'SELECTION_FAILED', 'Next skill could not be selected') from None
         try:
-            chunks = _context_chunks(self.retriever.retrieve(record.curriculum.subject,
-                f'{record.curriculum.subject}: {skill.name}. Learning objective: {objective.text}'))
+            chunks = self._execute('retrieval', 'retrieve_context', lambda: _context_chunks(self.retriever.retrieve(record.curriculum.subject,
+                f'{record.curriculum.subject}: {skill.name}. Learning objective: {objective.text}')))
         except Exception:
             raise OrchestrationError('retrieval', 'RETRIEVAL_FAILED', 'Learning context could not be retrieved') from None
         flattened = '\n\n'.join(c['text'] for c in chunks)
         accepted, excluded = [], set()
         last_component = 'question_generation'
-        for _ in range(self.max_generation_attempts):
+        for attempt in range(self.max_generation_attempts):
             try:
-                generated = self.writer.generate(subject=record.curriculum.subject, skill=skill.name,
-                    objective=objective.text, difficulty=difficulty, context=flattened, excluded_prompts=sorted(excluded))
+                generated = self._execute('question_generation', 'generate_questions', lambda: self.writer.generate(
+                    subject=record.curriculum.subject, skill=skill.name, objective=objective.text, difficulty=difficulty,
+                    context=flattened, excluded_prompts=sorted(excluded)), metadata={'attempt': attempt+1})
             except Exception:
                 last_component = 'question_generation'
                 continue
@@ -143,8 +152,9 @@ class LearningOrchestrator:
             if not candidates:
                 continue
             try:
-                output = self.verifier.verify(candidates, context=chunks, subject=record.curriculum.subject,
-                    skill=skill.name, objective=objective.text, difficulty=difficulty)
+                output = self._execute('verification', 'verify_questions', lambda: self.verifier.verify(
+                    candidates, context=chunks, subject=record.curriculum.subject, skill=skill.name,
+                    objective=objective.text, difficulty=difficulty), metadata={'attempt': attempt+1})
                 result = VerificationResult.model_validate(output.model_dump() if hasattr(output, 'model_dump') else output)
                 expected = {q['question_id'] for q in candidates}
                 if len(result.decisions) != len(candidates) or {d.question_id for d in result.decisions} != expected:
@@ -181,6 +191,7 @@ class LearningOrchestrator:
             raise OrchestrationError('assessment', 'INVALID_ANSWERS', 'Answer selections must be A, B, C or D')
         return {k: v.strip().upper() for k, v in answers.items()}
 
+    @traced('submit_batch')
     def submit_batch(self, session_id, batch_id, answers):
         if not isinstance(batch_id, str) or not batch_id.strip():
             raise OrchestrationError('assessment', 'WRONG_BATCH', 'A batch ID is required')
@@ -198,7 +209,8 @@ class LearningOrchestrator:
             if set(answers) != {q.question_id for q in batch.questions}:
                 raise OrchestrationError('assessment', 'INVALID_ANSWERS', 'Answers must match the pending question IDs exactly')
             try:
-                progress, result = self.assessment.grade(record.progress, batch, answers, record.curriculum)
+                progress, result = self._execute('assessment', 'grade_batch', lambda: self.assessment.grade(
+                    record.progress, batch, answers, record.curriculum))
                 result = SubmissionResult.model_validate(result.model_dump() if hasattr(result, 'model_dump') else result)
             except Exception:
                 raise OrchestrationError('assessment', 'GRADING_FAILED', 'Answers could not be graded') from None
@@ -209,7 +221,8 @@ class LearningOrchestrator:
                 # Only the winning grader calls the tutor. Fallback explanations are already durable.
                 if self.tutor is not None:
                     try:
-                        feedback = self.tutor.feedback(batch=batch.model_dump(mode='json'), result=result.model_dump(mode='json'))
+                        feedback = self._execute('tutor', 'provide_feedback', lambda: self.tutor.feedback(
+                            batch=batch.model_dump(mode='json'), result=result.model_dump(mode='json')))
                         if not isinstance(feedback, str) or not feedback.strip():
                             raise ValueError('invalid tutor feedback')
                         fresh_version, fresh = self._read(session_id)

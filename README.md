@@ -9,6 +9,11 @@ See [Orchestrator setup and integration](ORCHESTRATOR.md) for public interfaces,
 teammate adapters, SQLite persistence, tests and demos. Frontend and Tutor Agent
 implementation remain future work.
 
+The shared schema also includes conversations/messages and agent/tool execution
+history. Default orchestration records stage runs and available OpenRouter usage;
+chat/tool storage interfaces are ready for future agents. See
+[History interfaces](database/HISTORY.md).
+
 ## 1. Project Overview
 
 **Tutorly** is an Adaptive AI Learning Agent designed to provide personalized learning experiences based on each student's knowledge level, performance, and learning progress.

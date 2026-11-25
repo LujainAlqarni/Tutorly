@@ -137,3 +137,12 @@ a reproducible native crash on a single embedding call. The real-model subproces
 regression checks the fix without relying on an externally supplied thread setting.
 An explicit `OMP_NUM_THREADS` override is honored; use it only with a known-compatible
 native-library build. No model, embedding profile or ranking algorithm is disabled.
+
+## Conversation and execution history
+
+The default factory now enables correlated agent-run history with actual reported
+OpenRouter token/cost usage when available. Diagnostic failures do not affect
+learning-session correctness. Conversations/messages and explicit tool-call
+lifecycle interfaces are documented in [database/HISTORY.md](database/HISTORY.md).
+They are separate from authoritative grading records; the Tutor Agent and chat
+frontend are still future integrations.
