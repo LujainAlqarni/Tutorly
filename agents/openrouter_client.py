@@ -1,0 +1,88 @@
+"""Injectable OpenRouter structured-output client with bounded transient retries."""
+import math
+import os
+import time
+
+from dotenv import load_dotenv
+from pydantic import BaseModel
+import requests
+
+load_dotenv()
+
+
+class OpenRouterError(RuntimeError):
+    """Sanitized provider/configuration failure; contains no remote payloads."""
+
+
+def _strict_schema(schema):
+    """OpenAI-compatible strict schema: all object fields required, extras forbidden."""
+    if isinstance(schema, dict):
+        schema = {k: _strict_schema(v) for k, v in schema.items() if k != 'default'}
+        if schema.get('type') == 'object':
+            schema['additionalProperties'] = False
+            schema['required'] = list(schema.get('properties', {}))
+    elif isinstance(schema, list):
+        schema = [_strict_schema(v) for v in schema]
+    return schema
+
+
+class OpenRouterClient:
+    def __init__(self, model=None, api_key=None, timeout=None, reasoning=None,
+                 transport=None, retries=2, sleep=time.sleep, base_url=None):
+        self.model = os.getenv('OPENROUTER_MODEL') if model is None else model
+        self.api_key = os.getenv('OPENROUTER_API_KEY') if api_key is None else api_key
+        self.timeout = float(os.getenv('OPENROUTER_TIMEOUT', '45') if timeout is None else timeout)
+        if not math.isfinite(self.timeout) or self.timeout <= 0 or type(retries) is not int or not 0 <= retries <= 5:
+            raise ValueError('timeout must be positive and finite; retries must be an integer in 0..5')
+        self.reasoning = os.getenv('OPENROUTER_REASONING_EFFORT') if reasoning is None else reasoning
+        self.transport = transport if transport is not None else requests.post
+        self.retries = retries
+        self.sleep = sleep
+        self.base_url = (base_url or os.getenv('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1')).rstrip('/')
+
+    def complete(self, *, system: str, user: str, schema: type[BaseModel]):
+        if not self.model or not self.api_key or not self.model.strip() or not self.api_key.strip():
+            raise OpenRouterError('OpenRouter model and API key must be configured')
+        body = {
+            'model': self.model,
+            'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
+            'response_format': {'type': 'json_schema', 'json_schema': {
+                'name': schema.__name__.lower(), 'strict': True,
+                'schema': _strict_schema(schema.model_json_schema())}},
+            'provider': {'require_parameters': True},
+        }
+        if self.reasoning:
+            body['reasoning'] = {'effort': self.reasoning}
+        transient = {408, 429, 500, 502, 503, 504}
+        for attempt in range(self.retries + 1):
+            try:
+                response = self.transport(
+                    self.base_url + '/chat/completions',
+                    headers={'Authorization': f'Bearer {self.api_key}', 'Content-Type': 'application/json'},
+                    json=body, timeout=self.timeout)
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt < self.retries:
+                    self.sleep(min(0.25 * 2 ** attempt, 1))
+                    continue
+                raise OpenRouterError('OpenRouter connection failed') from None
+            except Exception:
+                raise OpenRouterError('OpenRouter transport failed') from None
+            if response.status_code in transient and attempt < self.retries:
+                self.sleep(min(0.25 * 2 ** attempt, 1))
+                continue
+            try:
+                response.raise_for_status()
+                payload = response.json()
+                if payload.get('error'):
+                    raise ValueError('provider error')
+                choice = payload['choices'][0]
+                message = choice['message']
+                if choice.get('finish_reason') != 'stop' or message.get('refusal'):
+                    raise ValueError('incomplete or refused response')
+                content = message['content']
+                if not isinstance(content, str) or not content.strip():
+                    raise ValueError('empty response')
+                return schema.model_validate_json(content)
+            except Exception:
+                raise OpenRouterError('OpenRouter request or structured response failed') from None
+        raise OpenRouterError('OpenRouter request failed')

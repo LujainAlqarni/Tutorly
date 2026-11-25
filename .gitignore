@@ -38,3 +38,9 @@ data/*_store/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local learner sessions (private state and SQLite sidecars)
+data/sessions/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

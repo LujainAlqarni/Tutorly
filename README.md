@@ -1,5 +1,14 @@
 # Tutorly – Adaptive AI Learning Agent
 
+## Session orchestration
+
+A persistent learning-session orchestrator is implemented under `orchestration/`.
+It connects saved curricula, existing RAG retrieval, OpenRouter question generation,
+independent verification, and the restored assessment/adaptation implementation.
+See [Orchestrator setup and integration](ORCHESTRATOR.md) for public interfaces,
+teammate adapters, SQLite persistence, tests and demos. Frontend and Tutor Agent
+implementation remain future work.
+
 ## 1. Project Overview
 
 **Tutorly** is an Adaptive AI Learning Agent designed to provide personalized learning experiences based on each student's knowledge level, performance, and learning progress.
@@ -163,34 +172,17 @@ The indexing command prepares or updates the knowledge indexes; it does not prom
 
 ### Phase 2 – Curriculum Agent
 
-**Status: Planned**
+**Status: Implemented as a standalone module**
 
-The Curriculum Agent will organize the educational materials into a structured learning map.
+`agents/curriculum_agent.py` uses OpenRouter to draft structured topics, skills,
+learning objectives, and prerequisite relationships from caller-supplied source
+chunks. It validates requested metadata, source references, unique IDs and acyclic
+prerequisites, and supports atomic versioned JSON persistence and loading.
 
-**Expected responsibilities:**
-- Identify topics and subtopics.
-- Organize topics into skills and learning objectives.
-- Define relationships and dependencies between skills.
-- Create a structured representation of the curriculum.
-
-**Planned technologies:**
-- Python
-- LLM API
-- Pydantic for structured outputs
-- RAG System
-
-**Implementation Approaches:**
-
-The curriculum can be developed using either of the following approaches:
-
-AI-Based Approach: Use an LLM to analyze educational content, identify skills, and automatically organize them into a structured learning map.
-
-Static Approach: Define the topics, skills, subskills, and learning objectives manually in advance and store them in a predefined structure. This approach does not require AI-based curriculum generation.
-
-**Expected output:**
-A structured skill map that represents the learning content and its relationships.
-
-**Note:** The implementation approach will depend on the available development time and project requirements. If time is limited, a predefined static curriculum can be used as an alternative to simplify implementation while maintaining the core adaptive learning functionality.
+Curricula are AI-generated drafts for review. IDs remain stable within saved
+versions; large-subject partitioning and learner-progress migration are future
+integration work. See [Curriculum and verification integration](CURRICULUM_VERIFICATION.md)
+for setup, limits, contracts and runnable examples.
 
 ### Phase 3 – Question Generation Agent
 
@@ -257,22 +249,18 @@ Evidence validation checks whether each generated quotation appears as a contigu
 
 ### Phase 4 – Verification Agent
 
-**Status: Planned**
+**Status: Implemented as a standalone module**
 
-The Verification Agent will independently evaluate the generated questions and answers before presenting them to students.
+`agents/verifier.py` accepts the existing question writer's structured output,
+checks each question's structure and exact evidence against supplied source chunks,
+and requires an independent OpenRouter semantic review before approval. Results
+include per-question approval/rejection/error decisions, reasons and matching
+source references. Provider failures and malformed reviews cannot approve questions.
 
-**Expected responsibilities:**
-- Verify question accuracy.
-- Check whether the correct answer is supported by the retrieved context.
-- Identify incorrect or unsupported information.
-- Extract supporting evidence.
-- Return a verification result.
-
-**Planned technologies:**
-- Python
-- Gemini API
-- RAG context
-- Python-based validation logic
+MCQ and True/False are supported. This module does not yet connect the writer to
+assessment automatically; the orchestrator is a later phase. See
+[Curriculum and verification integration](CURRICULUM_VERIFICATION.md) for contracts,
+limitations, offline regression tests and the opt-in live acceptance check.
 
 ### Phase 5 – Assessment Engine
 

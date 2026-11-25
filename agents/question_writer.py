@@ -5,8 +5,6 @@ from abc import ABC, abstractmethod
 from typing import Literal
 
 from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
 # =====================================================
@@ -284,6 +282,9 @@ class GeminiProvider(LLMProvider):
                 "GEMINI_API_KEY is missing. " "Please add it to your .env file."
             )
 
+        from google import genai
+        from google.genai import types
+        self._types = types
         self.client = genai.Client(api_key=GEMINI_API_KEY)
 
         self.model = GEMINI_MODEL
@@ -293,7 +294,7 @@ class GeminiProvider(LLMProvider):
         response = self.client.models.generate_content(
             model=self.model,
             contents=user_prompt,
-            config=types.GenerateContentConfig(
+            config=self._types.GenerateContentConfig(
                 system_instruction=system_prompt,
                 response_mime_type="application/json",
                 response_schema=output_schema,

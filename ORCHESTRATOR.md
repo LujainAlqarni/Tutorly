@@ -1,0 +1,111 @@
+# Learning session orchestrator
+
+The orchestrator connects saved curricula, retrieval, question generation, independent verification, deterministic assessment/adaptation, and optional tutor feedback. It coordinates explicit Python steps; it is not an LLM supervisor. Public entry point: `orchestration.LearningOrchestrator`.
+
+## Run and test
+
+Install `requirements-agents.txt` into `.venv` (Pydantic v2, requests, dotenv). These dependencies are enough for the offline demo and source-fixture live smoke. The production RAG adapter additionally requires `requirements.txt`, embedding models, and indexes built using the existing RAG indexing command.
+
+```bash
+.venv/bin/python -m orchestration demo
+.venv/bin/python -m unittest tests.test_curriculum_validation_agents tests.test_agents_regressions tests.test_orchestration assessment.tests.test_assessment -v
+# Explicitly billable: configured OpenRouter writer + verifier, local source chunks
+.venv/bin/python -m orchestration live-smoke
+```
+
+`demo` uses hardcoded writer/verifier fixtures and real assessment. It is not an AI quality test. `live-smoke` uses real OpenRouter generation and semantic verification, then real grading, SQLite persistence, restart and replay checks. Its retrieval is explicitly a local-text fixture, not a test of FAISS/BM25/model downloads. Both demos use temporary storage; persistent application usage is below.
+
+## Default composition
+
+```python
+from agents.curriculum_agent import CurriculumAgent
+from orchestration.factory import build_orchestrator
+
+# Prepare/review a curriculum separately, then reuse a saved immutable version.
+curriculum = CurriculumAgent.load('data/curricula/python/v1.json')
+orch = build_orchestrator(database='data/sessions/tutorly.sqlite3')
+session = orch.start_session('student-001', 'python', curriculum=curriculum)
+batch = orch.generate_batch(session.session_id)
+
+# Present batch.questions: question_id, prompt, A-D options only.
+# Collect one option letter for every question ID from the learner.
+answers = {question.question_id: 'A' for question in batch.questions}  # demo selections
+result = orch.submit_batch(session.session_id, batch.batch_id, answers)
+view = orch.get_session(session.session_id)
+```
+
+Default composition uses `RAGRetriever` (lazy existing `rag.final_pipeline.retrieve`), `OpenRouterWriter` (existing writer prompt/schema/validation), `OpenRouterVerifier` (your verification agent), `ExistingAssessment` (restored Part 5 implementation), and `SQLiteStore`. It reads the existing OpenRouter model/key/reasoning environment configuration; there is no model fallback. The Gemini `QuestionWriter` remains available unchanged in behavior; Gemini SDK imports are now lazy, so OpenRouter-only usage does not require installing that SDK.
+
+No automatic curriculum generation occurs on session start: the orchestrator validates and snapshots the supplied curriculum. Later changes to the caller's object or curriculum file cannot rewrite an active session's skill map. The snapshot preserves curriculum version, skill IDs and objective IDs.
+
+## Workflow and invariants
+
+`start_session(student_id, subject, *, curriculum, question_type='MCQ') -> SessionView`
+
+Starts a new independent session at easy difficulty. Rejects subject mismatch, invalid curriculum or non-MCQ type. Student progress is currently scoped to the session: using the same student ID in a new session does not merge historical performance. A profile/progress repository can be introduced when that teammate's module is ready.
+
+`generate_batch(session_id) -> LearnerBatch`
+
+1. Select a skill/difficulty using the restored adaptation policy and rotate that skill's curriculum objectives after completed batches.
+2. Retrieve and validate original source chunks once for this generation request (maximum 30,000 text characters; oversized/empty context is rejected).
+3. Pass their text directly to the question writer, avoiding the writer's optional second retrieval.
+4. Assign UUID question IDs and session-owned metadata, validate structural/evidence invariants, then independently verify candidates.
+5. Keep approved candidates and replace rejected candidates, excluding previously attempted prompts. At most three writer/verifier rounds run by default, configurable from one to five.
+6. Publish exactly five approved four-option MCQs of one skill and difficulty. A partial batch never becomes pending and a failure does not change learner progress.
+
+Pending batches are returned idempotently without new generation. Repeated prompts within one generation attempt sequence cannot fill a batch. There is no permanent cross-session question-bank deduplication. Provider retries are separately bounded by the OpenRouter client.
+
+`submit_batch(session_id, batch_id, answers) -> SubmissionResult`
+
+Requires a dictionary of exactly the five pending question IDs to A-D letters. Whitespace/lowercase letters are normalized. Lists (which could hide duplicate IDs), missing/foreign IDs and invalid letters are rejected atomically. Correct answers come only from the saved approved batch. The assessment adapter maps option text to A-D and calls the original deterministic grading policy.
+
+The result includes per-question correctness/answer/explanation, accuracy in 0..1, the graded `skill_id` and its `updated_skill_difficulty`, plus the actual recommendation `next_skill_id`/`next_difficulty`. These can differ: finishing variables may raise variables to medium while recommending a first exposure to lists at easy.
+
+Grading, progress changes, completed result and clearing the pending batch are saved atomically. Identical submissions return the saved result; different answers to a completed batch return `REPLAY_CONFLICT`. Older completed batches can still be replayed after later generation/restart. They cannot be regraded. A store compare-and-swap conflict reloads and checks the winning result, preventing double grading.
+
+Optional tutor feedback runs only after successful grading persistence and only in the winning submission request. Failure falls back to verified per-question explanations. Tutor output is best-effort enrichment: a concurrent replay while the tutor is running may receive the already-durable fallback result; later replays receive saved enrichment. If the process stops during tutoring, grading remains valid and the tutor is not retried automatically. A future durable outbox is needed for guaranteed eventual tutor delivery.
+
+`get_session(session_id) -> SessionView`
+
+Returns IDs, pinned curriculum version, observed skill performance, completion count and learner-safe pending batch. It never returns private answer keys, explanations, evidence, source context or raw assessment history before submission. Public models are explicitly allowlisted and mutations do not alter stored state.
+
+## Persistence and concurrent requests
+
+`SQLiteStore` stores validated private session JSON with a revision number. Conditional UPDATE compare-and-swap writes are atomic across separate store instances/processes. SQLite connections are closed per operation. Network/LLM/tutor calls do not hold database locks. Concurrent generation may perform duplicated model work, but only one pending batch is published; the losing request returns the winner's batch if still pending, otherwise returns `CONFLICT`. It does not overwrite completed progress. Concurrent submissions cannot append attempts twice.
+
+The private database holds answer keys and source context. Its directory and SQLite sidecars are Git-ignored. This is a local application module, not an authenticated web API. The future frontend/backend must enforce session ownership before calling it; knowing a session ID is not an authorization design. Learner retention/deletion and global profile migration are future application work.
+
+## Plugging in teammates' modules
+
+All dependency interfaces are in `orchestration/contracts.py`. Supply implementations when constructing `LearningOrchestrator`; it does not need to know their LLM/framework/database details.
+
+- `Retriever.retrieve(subject, query)` returns original dictionaries containing text/source/optional locator. `RAGRetriever` and `LocalChunksRetriever` are existing examples.
+- `Writer.generate(*, subject, skill, objective, difficulty, context, excluded_prompts)` returns a list of writer-shaped question dictionaries. `OpenRouterWriter` reuses the existing writer prompt and validators. The orchestrator sets IDs and assessment metadata itself.
+- `Verifier.verify(questions, *, context, subject, skill, objective, difficulty)` returns `VerificationResult` or its dictionary shape. Every candidate ID must appear exactly once. Unknown/duplicate/missing IDs fail closed. Only `approved` can progress; `rejected` and `error` cannot.
+- `Assessment.select(progress, curriculum)` returns `(skill_id, difficulty)`; `grade(progress, batch, answers, curriculum)` returns `(updated_progress, SubmissionResult)`. Keep JSON progress compatible with the existing attempt/difficulty representation for now. The supplied adapter restores the team's existing implementation rather than inventing new rules.
+- `SessionStore.create/read/cas` is the durable storage interface. `MemoryStore` is for tests; `SQLiteStore` is the local default. Replacement implementations must return independent snapshots and preserve atomic compare-and-swap semantics.
+- `Tutor.feedback(*, batch, result)` returns a feedback string. It receives only server-side graded data, including approved explanations/evidence/context and learner answer results.
+
+Example future tutor adapter:
+
+```python
+class TeammateTutorAdapter:
+    def __init__(self, tutor_agent):
+        self.agent = tutor_agent
+
+    def feedback(self, *, batch, result):
+        # Translate these documented dictionaries into your agent's native input.
+        return self.agent.explain({'approved_batch': batch, 'assessment': result})
+
+orch = build_orchestrator(tutor=TeammateTutorAdapter(my_tutor_agent))
+```
+
+There is no implemented Tutor Agent yet; this is the seam for its eventual integration. Tutor adapters must return plain learner-facing text, not raw provider objects.
+
+## Policy, errors and verification limits
+
+`assessment/assessment.py` is restored from the assessment branch; original tests are included. Its policy is batches of five, trailing batch-end streaks, first exposure then weakest observed skill. Prerequisites enforce exposure, not an invented mastery threshold. Accuracy is observed performance rather than mastery probability. True/False standalone verification still works, but the integrated assessment flow deliberately rejects True/False because the restored grading module only supports four-option MCQs.
+
+`OrchestrationError` has `component`, `code`, and `as_dict()` with status/component/error_code/message. Retrieval/provider/storage errors are sanitized; no key or raw provider payload is surfaced. Examples: `NOT_FOUND`, `INVALID_CURRICULUM`, `UNSUPPORTED_TYPE`, `RETRIEVAL_FAILED`, `BATCH_UNAVAILABLE`, `INVALID_ANSWERS`, `WRONG_BATCH`, `REPLAY_CONFLICT`, `WRITE_FAILED`, `CONFLICT`. Invalid constructor configuration raises `ValueError`.
+
+Offline tests cover real verifier + real assessment with controlled model/retrieval/writer adapters, public-response redaction, retry/rejection paths, SQLite restart, concurrent generation/submission, tutor fallback and persistence failure. Live acceptance is a limited sample. Independent LLM verification remains probabilistic, and no full production RAG/index download or frontend deployment is implied by the source-fixture smoke test.
