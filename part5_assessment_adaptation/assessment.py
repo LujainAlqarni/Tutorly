@@ -68,6 +68,9 @@ class StudentState:
 
 def grade_question(question: Question, selected_option: str) -> Attempt:
     """Grade a verified four-option MCQ, never with an LLM."""
+    if not isinstance(selected_option, str):
+        # Integration fix: None/int/list used to raise AttributeError instead of ValueError.
+        raise ValueError("Selected option must be A, B, C or D")
     selected = selected_option.strip().upper()
     if selected not in ("A", "B", "C", "D"):
         raise ValueError("Selected option must be A, B, C or D")
@@ -145,6 +148,40 @@ def skill_accuracy(state: StudentState) -> Dict[str, dict]:
                     "total": len(items),
                     "accuracy": sum(a.correct for a in items) / len(items)}
             for skill, items in grouped.items()}
+
+
+def performance_summary(state: StudentState) -> Dict[str, object]:
+    """Read-only progress report built only from the stored attempt history.
+
+    Integration addition. It applies no new rule or threshold: counts, accuracy,
+    the last batch, the last three answers and trailing streaks are the same
+    quantities decide_difficulty uses. Accuracy is observed performance, not mastery.
+    """
+    grouped: Dict[str, List[Attempt]] = {}
+    for a in state.attempts:
+        grouped.setdefault(a.skill_id, []).append(a)
+    for skill in state.difficulty_by_skill:
+        grouped.setdefault(skill, [])
+    skills: Dict[str, dict] = {}
+    for skill, items in grouped.items():
+        answers = [a.correct for a in items]
+        skills[skill] = {
+            "correct": sum(answers),
+            "incorrect": len(answers) - sum(answers),
+            "total": len(answers),
+            "accuracy": sum(answers) / len(answers) if answers else None,
+            "completed_batches": len(answers) // BATCH_SIZE,
+            "last_batch_results": answers[-BATCH_SIZE:],
+            "last_three_results": answers[-3:],
+            "current_correct_streak": _ending_streak(answers, True),
+            "current_incorrect_streak": _ending_streak(answers, False),
+            "current_difficulty": Difficulty(state.difficulty_by_skill.get(skill, Difficulty.EASY)).value,
+        }
+    total_correct = sum(a.correct for a in state.attempts)
+    return {"total_answered": len(state.attempts),
+            "total_correct": total_correct,
+            "total_incorrect": len(state.attempts) - total_correct,
+            "skills": skills}
 
 
 def choose_next_skill(state: StudentState, ordered_skills: Sequence[str],
