@@ -44,3 +44,7 @@ data/sessions/
 *.sqlite3
 *.sqlite3-wal
 *.sqlite3-shm
+# Shared learner database and sidecars
+data/tutorly.db
+data/tutorly.db-wal
+data/tutorly.db-shm

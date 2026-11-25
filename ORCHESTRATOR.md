@@ -23,7 +23,7 @@ from orchestration.factory import build_orchestrator
 
 # Prepare/review a curriculum separately, then reuse a saved immutable version.
 curriculum = CurriculumAgent.load('data/curricula/python/v1.json')
-orch = build_orchestrator(database='data/sessions/tutorly.sqlite3')
+orch = build_orchestrator()  # shared data/tutorly.db; TUTORLY_DB_PATH can override
 session = orch.start_session('student-001', 'python', curriculum=curriculum)
 batch = orch.generate_batch(session.session_id)
 
@@ -34,7 +34,7 @@ result = orch.submit_batch(session.session_id, batch.batch_id, answers)
 view = orch.get_session(session.session_id)
 ```
 
-Default composition uses `RAGRetriever` (lazy existing `rag.final_pipeline.retrieve`), `OpenRouterWriter` (existing writer prompt/schema/validation), `OpenRouterVerifier` (your verification agent), `ExistingAssessment` (restored Part 5 implementation), and `SQLiteStore`. It reads the existing OpenRouter model/key/reasoning environment configuration; there is no model fallback. The Gemini `QuestionWriter` remains available unchanged in behavior; Gemini SDK imports are now lazy, so OpenRouter-only usage does not require installing that SDK.
+Default composition uses `RAGRetriever` (lazy existing `rag.final_pipeline.retrieve`), `OpenRouterWriter` (existing writer prompt/schema/validation), `OpenRouterVerifier` (your verification agent), `ExistingAssessment` (restored Part 5 implementation), and `SharedDatabaseStore`. It reads the existing OpenRouter model/key/reasoning environment configuration; there is no model fallback. The Gemini `QuestionWriter` remains available unchanged in behavior; Gemini SDK imports are now lazy, so OpenRouter-only usage does not require installing that SDK.
 
 No automatic curriculum generation occurs on session start: the orchestrator validates and snapshots the supplied curriculum. Later changes to the caller's object or curriculum file cannot rewrite an active session's skill map. The snapshot preserves curriculum version, skill IDs and objective IDs.
 
@@ -42,7 +42,7 @@ No automatic curriculum generation occurs on session start: the orchestrator val
 
 `start_session(student_id, subject, *, curriculum, question_type='MCQ') -> SessionView`
 
-Starts a new independent session at easy difficulty. Rejects subject mismatch, invalid curriculum or non-MCQ type. Student progress is currently scoped to the session: using the same student ID in a new session does not merge historical performance. A profile/progress repository can be introduced when that teammate's module is ready.
+Starts a session, loading compatible shared student history when using the default database store (otherwise starts at easy difficulty). Rejects subject mismatch, invalid curriculum or non-MCQ type. The default shared store loads previous compatible MCQ attempts and difficulties for this student. Use an existing numeric database student ID as a string, or a non-numeric name for local demos. Active sessions keep snapshots; concurrent separate learning paths are not globally serialized. See [shared database integration](database/ORCHESTRATION.md).
 
 `generate_batch(session_id) -> LearnerBatch`
 
@@ -73,7 +73,7 @@ Returns IDs, pinned curriculum version, observed skill performance, completion c
 
 `SQLiteStore` stores validated private session JSON with a revision number. Conditional UPDATE compare-and-swap writes are atomic across separate store instances/processes. SQLite connections are closed per operation. Network/LLM/tutor calls do not hold database locks. Concurrent generation may perform duplicated model work, but only one pending batch is published; the losing request returns the winner's batch if still pending, otherwise returns `CONFLICT`. It does not overwrite completed progress. Concurrent submissions cannot append attempts twice.
 
-The private database holds answer keys and source context. Its directory and SQLite sidecars are Git-ignored. This is a local application module, not an authenticated web API. The future frontend/backend must enforce session ownership before calling it; knowing a session ID is not an authorization design. Learner retention/deletion and global profile migration are future application work.
+The shared database stores private snapshots in `orchestration_sessions`, and projects questions, rounds, attempts and progress into the team's existing reporting tables in the same transaction. [Database integration details](database/ORCHESTRATION.md) explain mappings, history hydration and mastery compatibility. Standalone `SQLiteStore` remains a test/legacy adapter. The private snapshots hold answer keys and source context. Its directory and SQLite sidecars are Git-ignored. This is a local application module, not an authenticated web API. The future frontend/backend must enforce session ownership before calling it; knowing a session ID is not an authorization design. Learner retention/deletion and global profile migration are future application work.
 
 ## Plugging in teammates' modules
 
@@ -83,7 +83,7 @@ All dependency interfaces are in `orchestration/contracts.py`. Supply implementa
 - `Writer.generate(*, subject, skill, objective, difficulty, context, excluded_prompts)` returns a list of writer-shaped question dictionaries. `OpenRouterWriter` reuses the existing writer prompt and validators. The orchestrator sets IDs and assessment metadata itself.
 - `Verifier.verify(questions, *, context, subject, skill, objective, difficulty)` returns `VerificationResult` or its dictionary shape. Every candidate ID must appear exactly once. Unknown/duplicate/missing IDs fail closed. Only `approved` can progress; `rejected` and `error` cannot.
 - `Assessment.select(progress, curriculum)` returns `(skill_id, difficulty)`; `grade(progress, batch, answers, curriculum)` returns `(updated_progress, SubmissionResult)`. Keep JSON progress compatible with the existing attempt/difficulty representation for now. The supplied adapter restores the team's existing implementation rather than inventing new rules.
-- `SessionStore.create/read/cas` is the durable storage interface. `MemoryStore` is for tests; `SQLiteStore` is the local default. Replacement implementations must return independent snapshots and preserve atomic compare-and-swap semantics.
+- `SessionStore.create/read/cas` is the durable storage interface. `MemoryStore` is for tests; `SharedDatabaseStore` is the application default; standalone `SQLiteStore` remains available for isolated storage. Replacement implementations must return independent snapshots and preserve atomic compare-and-swap semantics.
 - `Tutor.feedback(*, batch, result)` returns a feedback string. It receives only server-side graded data, including approved explanations/evidence/context and learner answer results.
 
 Example future tutor adapter:
@@ -109,3 +109,31 @@ There is no implemented Tutor Agent yet; this is the seam for its eventual integ
 `OrchestrationError` has `component`, `code`, and `as_dict()` with status/component/error_code/message. Retrieval/provider/storage errors are sanitized; no key or raw provider payload is surfaced. Examples: `NOT_FOUND`, `INVALID_CURRICULUM`, `UNSUPPORTED_TYPE`, `RETRIEVAL_FAILED`, `BATCH_UNAVAILABLE`, `INVALID_ANSWERS`, `WRONG_BATCH`, `REPLAY_CONFLICT`, `WRITE_FAILED`, `CONFLICT`. Invalid constructor configuration raises `ValueError`.
 
 Offline tests cover real verifier + real assessment with controlled model/retrieval/writer adapters, public-response redaction, retry/rejection paths, SQLite restart, concurrent generation/submission, tutor fallback and persistence failure. Live acceptance is a limited sample. Independent LLM verification remains probabilistic, and no full production RAG/index download or frontend deployment is implied by the source-fixture smoke test.
+
+## Real retrieval acceptance and reproducible environment
+
+Install all dependencies with `pip install -r requirements.txt`. The tested version
+snapshot is in `requirements-tested.txt` (captured on macOS/Python 3.12, not a
+cross-platform wheel lock). RAG indexes and Hugging Face models are local generated
+artifacts and are not committed.
+
+```bash
+TUTORLY_TEST_RAG=1 .venv/bin/python -m unittest tests.test_rag_runtime -v
+.venv/bin/python -m evaluation.integration_acceptance
+```
+
+The opt-in acceptance harness creates isolated real indexes for Python (two
+Python documentation pages plus the local basics text) and machine learning
+(scikit-learn getting-started plus original textbook PDF pages 20-49). It checks
+index reuse, hybrid reranking, curriculum build/persistence, five approved questions
+per subject, deterministic grading, relational reports and restart/replay. A separate
+handcrafted 12-case set checks expected semantic approvals/rejections across six
+Python/ML concepts; it is an acceptance sample rather than a statistical benchmark.
+The JSON result is saved to `evaluation/acceptance_results.json`.
+
+On macOS the RAG module defaults `OMP_NUM_THREADS=1` before importing FAISS and
+PyTorch. Unrestricted separate OpenMP worker pools in the installed wheels caused
+a reproducible native crash on a single embedding call. The real-model subprocess
+regression checks the fix without relying on an externally supplied thread setting.
+An explicit `OMP_NUM_THREADS` override is honored; use it only with a known-compatible
+native-library build. No model, embedding profile or ranking algorithm is disabled.

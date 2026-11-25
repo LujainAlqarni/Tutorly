@@ -264,23 +264,14 @@ limitations, offline regression tests and the opt-in live acceptance check.
 
 ### Phase 5 – Assessment Engine
 
-**Status: Planned**
+**Status: Implemented and integrated**
 
-This component will evaluate student responses and determine their performance.
-
-**Expected responsibilities:**
-- Evaluate submitted answers.
-- Calculate scores.
-- Track performance for individual skills.
-- Identify strengths and weaknesses.
-- Update student progress.
-
-**Planned technologies:**
-- Python
-- Rule-based evaluation
-- Database
-
-Answer grading will be deterministic whenever possible, rather than relying on an LLM to decide whether an objective answer is correct.
+The original assessment branch implementation is restored under `assessment/`.
+The orchestrator grades approved five-question MCQ batches deterministically,
+records observed skill accuracy, and updates difficulty using the original policy.
+The shared database receives questions, practice rounds, answer attempts and report
+progress in the same transaction as private session state. No True/False grading
+is claimed by this integrated MCQ policy.
 
 ### Phase 6 – Tutor Agent
 
@@ -302,24 +293,14 @@ The Tutor Agent will provide personalized explanations and feedback based on stu
 
 ### Phase 7 – Adaptation and Learning Path
 
-**Status: Planned**
+**Status: Implemented and integrated with the existing rule-based policy**
 
-This component will determine what the student should learn or practice next.
+Skill selection gives initial exposure, then revisits the lowest observed accuracy.
+Prerequisites enforce exposure, not an invented mastery threshold. Difficulty
+updates use five-question accuracy and trailing batch-end streaks. The separate
+legacy report mastery heuristic is retained for database compatibility; it is not
+a validated mastery probability. See [shared persistence](database/ORCHESTRATION.md).
 
-**Expected responsibilities:**
-- Analyze student performance.
-- Identify knowledge gaps.
-- Select the next skill or topic.
-- Adjust question difficulty.
-- Recommend targeted learning activities.
-- Update the student's learning path.
-
-**Planned technologies:**
-- Python
-- Rule-based decision logic
-- Assessment Engine
-- Student progress data
-- 
 ### Phase 8 – Frontend and User Interface
 
 **Status: Planned**
@@ -346,44 +327,26 @@ The frontend framework will be selected based on the project requirements and av
 
 ### Phase 9 – Database and Application Integration
 
-**Status: Planned**
+**Status: Backend learning workflow and shared SQLite persistence implemented**
 
-Integrate the different components into a complete application.
-
-**Expected responsibilities:**
-- Store student profiles and learning progress.
-- Store assessment results and generated questions.
-- Connect the agents and supporting components.
-- Manage communication between system components.
-- Provide an interface for students to interact with Tutorly.
-
-**Potential technologies:**
-- Python
-- SQLite or MySQL
-- FastAPI
-- Streamlit
-
-The final technology choices will be confirmed during implementation.
+`orchestration/` connects saved curricula, real RAG retrieval, OpenRouter question
+writing, independent verification and the restored assessment/adaptation policy.
+`database/shared_store.py` maintains atomic private session state alongside the
+team's students, skills, question bank, rounds, attempts and progress tables.
+It supports restart/replay, shared history loading, safe question reuse and
+concurrent compare-and-swap updates. Frontend, authenticated access and the actual
+Tutor Agent remain separate future work.
 
 ### Phase 10 – Testing and Evaluation
 
-**Status: Planned**
+**Status: Automated regression and scoped live acceptance implemented**
 
-Evaluate the complete system and measure its performance.
-
-**Expected evaluation areas:**
-- Retrieval quality.
-- Question generation quality.
-- Answer accuracy.
-- Verification reliability.
-- Feedback quality.
-- Adaptation effectiveness.
-- Overall system performance.
-
-**Planned technologies:**
-- Pytest
-- RAGAS
-- Custom evaluation metrics
+Run the offline suite and opt-in real-model checks using
+[ORCHESTRATOR.md](ORCHESTRATOR.md). The acceptance harness
+`evaluation/integration_acceptance.py` exercises a focused real Python/ML corpus
+through BGE embeddings, FAISS/BM25/RRF, Cross-Encoder reranking, OpenRouter agents,
+shared SQLite reports and restart/replay. It does not index the entire production
+source list or establish general educational effectiveness.
 
 ## 5. Technology Stack
 
@@ -400,8 +363,8 @@ Evaluate the complete system and measure its performance.
 | PDF Processing | PyPDF |
 | Question Generation | Gemini API (Google Gen AI SDK) |
 | Question Verification | Gemini API |
-| Backend | FastAPI (planned) |
-| Database | SQLite / MySQL (to be finalized) |
+| Backend | Python orchestration; no HTTP framework yet |
+| Database | SQLite with shared reports and atomic session persistence |
 | Interface | Streamlit (planned) |
 | Testing | Pytest |
 | RAG Evaluation | RAGAS |

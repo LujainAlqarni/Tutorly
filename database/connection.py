@@ -94,14 +94,15 @@ MIGRATIONS = [
 
 
 @contextmanager
-def get_connection():
+def get_connection(db_path=None):
     """Open a connection (foreign keys on, dict-like rows).
 
     Commits on success, rolls back on error, always closes. Existing callers
     keep using `with get_connection() as conn:` unchanged.
     """
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=10)
+    path = Path(db_path) if db_path is not None else DB_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     try:
@@ -114,9 +115,9 @@ def get_connection():
         conn.close()
 
 
-def init_db():
+def init_db(db_path=None):
     """Create all tables if they don't exist and add any missing columns. Safe to repeat."""
-    with get_connection() as conn:
+    with get_connection(db_path) as conn:
         conn.executescript(SCHEMA)
         for table, column, definition in MIGRATIONS:
             existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
