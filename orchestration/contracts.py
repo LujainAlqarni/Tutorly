@@ -84,6 +84,7 @@ class SessionRecord(Model):
     session_id: str
     student_id: StrictStr = Field(min_length=1)
     curriculum: Curriculum
+    prepared_id: str | None = Field(default=None, pattern='^[a-f0-9]{32}$')
     progress: dict = Field(default_factory=lambda: {'attempts': [], 'difficulty_by_skill': {}})
     pending: StoredBatch | None = None
     completed: dict[str, CompletedBatch] = Field(default_factory=dict)
@@ -129,9 +130,25 @@ class WorkflowReply(Model):
     result: SubmissionResult | None = None
 
 
+class ProgressUpdate(Model):
+    stream_id: str
+    sequence: int = Field(ge=1)
+    step_id: str
+    parent_step_id: str | None = None
+    kind: Literal['workflow','agent','tool']
+    component: str
+    operation: str
+    label: str
+    status: Literal['started','succeeded','failed','cancelled']
+    attempt: int | None = Field(default=None,ge=1,le=6)
+    duration_ms: int | None = Field(default=None,ge=0)
+    error_code: Literal['STEP_FAILED'] | None = None
+
+
 class StreamEvent(Model):
-    type: Literal['status','delta','complete','error']
+    type: Literal['status','progress','delta','complete','error']
     text: str | None = None
     stage: str | None = None
     reply: WorkflowReply | None = None
     error_code: str | None = None
+    progress: ProgressUpdate | None = None

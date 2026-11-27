@@ -18,11 +18,12 @@ class StreamingTests(unittest.TestCase):
 
     def test_real_delta_order_and_usage(self):
         client,response,transport,usage=self.client([':keepalive',event('## Hello'),event(' world'),event(finish='stop',usage={'prompt_tokens':12,'completion_tokens':3,'cost':0.01}),'data: [DONE]'])
-        stream=client.stream_text(system='safe',user='question')
+        stream=client.stream_text(system='safe',user='question',max_tokens=1234)
         self.assertEqual(next(stream),'## Hello')
         self.assertEqual(next(stream),' world')
         self.assertEqual(list(stream),[])
         self.assertTrue(transport.call_args.kwargs['stream'])
+        self.assertEqual(transport.call_args.kwargs['json']['max_tokens'],1234)
         self.assertEqual(usage.call_args.args[0]['input_tokens'],12)
         response.close.assert_called_once()
 

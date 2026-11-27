@@ -11,6 +11,10 @@ def show(events):
                 print(event.text,end='',flush=True)
             elif event.type=='status':
                 print(f'[{event.stage}]',file=sys.stderr,flush=True)
+            elif event.type=='progress':
+                step=event.progress
+                attempt=f' (attempt {step.attempt})' if step.attempt else ''
+                print(f'[{step.kind}: {step.label}{attempt} — {step.status}]',file=sys.stderr,flush=True)
             elif event.type=='error':
                 print(f'\nError ({event.error_code}): {event.text}',file=sys.stderr)
             elif event.type=='complete':
@@ -26,8 +30,9 @@ def main():
     parser.add_argument('--subject',default='python')
     parser.add_argument('--session',help='Resume an existing session owned by this learner')
     parser.add_argument('--database',default='data/tutorly.db')
+    parser.add_argument('--artifacts',help='Persistent prepared-subject directory')
     args=parser.parse_args()
-    workflow=build_workflow(database=args.database)
+    workflow=build_workflow(database=args.database,artifact_dir=args.artifacts)
     student=workflow.register_student(args.student)
     if args.session:
         reply=workflow.resume(student,args.session)

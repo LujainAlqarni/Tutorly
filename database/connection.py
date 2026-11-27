@@ -122,6 +122,31 @@ CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id
 CREATE INDEX IF NOT EXISTS idx_runs_session ON agent_runs(session_id,started_at);
 CREATE INDEX IF NOT EXISTS idx_runs_parent ON agent_runs(parent_run_id);
 CREATE INDEX IF NOT EXISTS idx_toolcalls_run ON tool_calls(agent_run_id,started_at);
+
+CREATE TABLE IF NOT EXISTS conversation_memory(
+ conversation_id TEXT PRIMARY KEY REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+ revision INTEGER NOT NULL DEFAULT 0, through_sequence INTEGER NOT NULL DEFAULT 0,
+ summary_json TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(summary_json) AND json_type(summary_json)='array'),
+ active_turn_token TEXT, active_request_key TEXT, turn_lease_until REAL,
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS conversation_memory_items(
+ item_id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+ kind TEXT NOT NULL CHECK(kind IN ('preference','goal','misconception','open_question')),
+ memory_key TEXT NOT NULL, value TEXT NOT NULL, source_message_id TEXT NOT NULL REFERENCES messages(message_id),
+ source_sequence INTEGER NOT NULL, active INTEGER NOT NULL CHECK(active IN (0,1)),
+ action TEXT NOT NULL CHECK(action IN ('remember','forget')), supersedes_id TEXT REFERENCES conversation_memory_items(item_id),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_memory_active_key ON conversation_memory_items(conversation_id,memory_key) WHERE active=1;
+CREATE INDEX IF NOT EXISTS idx_memory_item_history ON conversation_memory_items(conversation_id,memory_key,source_sequence);
+CREATE TABLE IF NOT EXISTS conversation_memory_jobs(
+ job_id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+ target_sequence INTEGER NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','running','succeeded','failed')),
+ attempts INTEGER NOT NULL DEFAULT 0, lease_token TEXT, lease_until REAL, expected_revision INTEGER,
+ checkpoint_json TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(checkpoint_json) AND json_type(checkpoint_json)='object'),
+ error_code TEXT, available_at REAL NOT NULL DEFAULT 0, started_at TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(conversation_id,target_sequence));
+CREATE INDEX IF NOT EXISTS idx_memory_jobs_ready ON conversation_memory_jobs(state,available_at,created_at);
 """
 
 # Columns added after the first version of the schema. CREATE TABLE IF NOT EXISTS
@@ -130,6 +155,8 @@ MIGRATIONS = [
     ("attempts", "session_id", "INTEGER REFERENCES sessions(session_id)"),
     ("skill_progress", "mastery", "REAL NOT NULL DEFAULT 0"),
     ("skill_progress", "rounds", "INTEGER NOT NULL DEFAULT 0"),
+    ("messages", "turn_state", "TEXT NOT NULL DEFAULT 'complete' CHECK(turn_state IN ('pending','complete','interrupted'))"),
+    ("messages", "reply_to_id", "TEXT REFERENCES messages(message_id)"),
 ]
 
 
@@ -158,7 +185,8 @@ def get_connection(db_path=None):
 def init_db(db_path=None):
     """Create all tables if they don't exist and add any missing columns. Safe to repeat."""
     with get_connection(db_path) as conn:
-        conn.executescript(SCHEMA)
+        # Serialize first-run migrations across service workers as well as normal writes.
+        conn.executescript('BEGIN IMMEDIATE;\n'+SCHEMA)
         for table, column, definition in MIGRATIONS:
             existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
             if column not in existing:

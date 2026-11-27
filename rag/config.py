@@ -65,3 +65,12 @@ RERANKER_DEVICE = "cpu"
 
 # Change this value whenever chunking/embedding/index construction semantics change.
 INDEX_SCHEMA_VERSION = 2
+
+
+def index_config_signature():
+    """Lightweight fingerprint; safe to inspect without importing embedding models."""
+    import hashlib
+    import json
+    payload = {'schema': INDEX_SCHEMA_VERSION, 'embedding_model': EMBEDDING_MODEL,
+               'chunk_size': CHUNK_SIZE, 'chunk_overlap': CHUNK_OVERLAP}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

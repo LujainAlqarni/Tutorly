@@ -2,6 +2,7 @@
 from uuid import uuid4
 from .connection import get_connection
 from .history import HistoryRepository
+from .context_memory import enqueue_memory_job
 
 
 class WorkflowRepository:
@@ -87,7 +88,10 @@ class WorkflowRepository:
                     if role=='assistant':return old['content']
                     continue
                 seq=conn.execute('SELECT COALESCE(MAX(sequence),0)+1 FROM messages WHERE conversation_id=?',(conversation_id,)).fetchone()[0]
-                conn.execute('INSERT INTO messages(message_id,conversation_id,sequence,role,content,client_message_id) VALUES(?,?,?,?,?,?)',
-                             (str(uuid4()),conversation_id,seq,role,content,key+suffix))
+                parent=conn.execute('SELECT message_id FROM messages WHERE conversation_id=? AND client_message_id=?',
+                                    (conversation_id,key+':u')).fetchone() if role=='assistant' else None
+                conn.execute('INSERT INTO messages(message_id,conversation_id,sequence,role,content,client_message_id,reply_to_id) VALUES(?,?,?,?,?,?,?)',
+                             (str(uuid4()),conversation_id,seq,role,content,key+suffix,parent[0] if parent else None))
+                if role=='assistant':enqueue_memory_job(conn,conversation_id,seq)
             conn.execute('UPDATE conversations SET updated_at=CURRENT_TIMESTAMP WHERE conversation_id=?',(conversation_id,))
             return assistant

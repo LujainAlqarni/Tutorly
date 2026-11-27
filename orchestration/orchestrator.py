@@ -2,6 +2,7 @@
 from uuid import uuid4
 from random import SystemRandom
 from .tracing import traced
+from .progress import progress_step
 
 from agents.contracts import Curriculum, VerificationResult
 from agents.curriculum_agent import CurriculumAgent
@@ -39,9 +40,10 @@ class LearningOrchestrator:
         self.shuffle_options = shuffle_options
 
     def _execute(self, component, operation, function, *, metadata=None):
-        if self.history is None:
-            return function()
-        return self.history.call(component, operation, function, metadata=metadata)
+        with progress_step(component,operation,attempt=(metadata or {}).get('attempt')):
+            if self.history is None:
+                return function()
+            return self.history.call(component, operation, function, metadata=metadata)
 
     def _read(self, session_id):
         if not isinstance(session_id, str) or not session_id.strip():
@@ -58,7 +60,8 @@ class LearningOrchestrator:
 
     def _save(self, version, record):
         try:
-            return self.store.cas(record.session_id, version, record.model_dump(mode='json'))
+            with progress_step('storage','save_session'):
+                return self.store.cas(record.session_id, version, record.model_dump(mode='json'))
         except Exception:
             raise OrchestrationError('storage', 'WRITE_FAILED', 'Session could not be saved') from None
 
@@ -68,7 +71,7 @@ class LearningOrchestrator:
             difficulty=batch.difficulty, questions=[LearnerQuestion(question_id=q.question_id, prompt=q.question,
             options=dict(zip('ABCD', q.options))) for q in batch.questions])
 
-    def start_session(self, student_id, subject, *, curriculum, question_type='MCQ'):
+    def start_session(self, student_id, subject, *, curriculum, question_type='MCQ', prepared_id=None):
         if question_type != 'MCQ':
             raise OrchestrationError('session', 'UNSUPPORTED_TYPE', 'Integrated assessment supports MCQ batches only')
         if not isinstance(student_id, str) or not student_id.strip() or not isinstance(subject, str) or not subject.strip():
@@ -80,7 +83,7 @@ class LearningOrchestrator:
                 raise ValueError('subject mismatch')
         except Exception:
             raise OrchestrationError('curriculum', 'INVALID_CURRICULUM', 'A valid matching curriculum is required') from None
-        record = SessionRecord(session_id=str(uuid4()), student_id=student_id.strip(), curriculum=snapshot)
+        record = SessionRecord(session_id=str(uuid4()), student_id=student_id.strip(), curriculum=snapshot, prepared_id=prepared_id)
         try:
             self.store.create(record.session_id, record.model_dump(mode='json'))
         except Exception:
@@ -94,6 +97,11 @@ class LearningOrchestrator:
             curriculum_version=record.curriculum.version,
             pending_batch=self._batch_view(record.pending) if record.pending else None,
             completed_batches=len(record.completed), performance=skill_accuracy(_state(record.progress)))
+
+    def retrieve_context(self, record, query):
+        if record.prepared_id is not None:
+            return self.retriever.retrieve_prepared(record.curriculum.subject, query, record.prepared_id)
+        return self.retriever.retrieve(record.curriculum.subject, query)
 
     @traced('generate_batch')
     def generate_batch(self, session_id):
@@ -112,7 +120,7 @@ class LearningOrchestrator:
         except Exception:
             raise OrchestrationError('adaptation', 'SELECTION_FAILED', 'Next skill could not be selected') from None
         try:
-            chunks = self._execute('retrieval', 'retrieve_context', lambda: _context_chunks(self.retriever.retrieve(record.curriculum.subject,
+            chunks = self._execute('retrieval', 'retrieve_context', lambda: _context_chunks(self.retrieve_context(record,
                 f'{record.curriculum.subject}: {skill.name}. Learning objective: {objective.text}')))
         except Exception:
             raise OrchestrationError('retrieval', 'RETRIEVAL_FAILED', 'Learning context could not be retrieved') from None

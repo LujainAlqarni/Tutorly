@@ -1,7 +1,8 @@
 # Conversation and execution history
 
-`init_db(path)` now creates thirteen application tables: six original learning
-records, three orchestration tables and four history tables. Existing databases
+`init_db(path)` now creates sixteen application tables: six original learning
+records, three orchestration tables, four history tables and three context-memory
+tables. Existing databases
 are extended without dropping learner data; initialization is repeatable. The
 private orchestration table definitions now live in the shared schema so their
 foreign keys exist even when initializing without the orchestrator factory.
@@ -40,9 +41,12 @@ raises `ValueError`. No client ID means every append is a new message. Reads sor
 ascending, support `after_sequence` and optional `before_sequence`, with limits
 from 1 to 500. Cross-student reads return no data; writes fail.
 
-This implements storage interfaces, not a conversational Tutor Agent or chat UI.
-Those modules can call these methods when implemented. There is deliberately no
-duplicate `chat_history` table.
+The learning workflow uses these interfaces for streamed tutoring. `messages`
+also has `turn_state` and `reply_to_id`; the context repository owns the
+pending/complete/interrupted lifecycle. `conversation_memory`,
+`conversation_memory_items` and `conversation_memory_jobs` store derived memory
+and durable background work. See [persistent context](../CONTEXT_MEMORY.md) for
+worker setup and transaction behavior. There is no duplicate `chat_history` table.
 
 ## Agent runs
 

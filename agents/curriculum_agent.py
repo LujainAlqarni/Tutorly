@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import heapq
 
 from .contracts import Curriculum, SourceRef
 from .openrouter_client import OpenRouterClient
@@ -53,6 +54,7 @@ class CurriculumAgent:
                     'Organize topics, skills and actionable learning objectives. Every topic/skill needs source references '
                     'whose source and locator exactly match supplied values (null when no locator). '
                     'Use globally unique descriptive lowercase snake_case IDs. '
+                    'Cover every supplied source with supported learning objectives and source references. '
                     'Prerequisites must reference existing skill IDs and form an acyclic graph. '
                     'Do not invent prerequisite knowledge or objectives unsupported by the source.'),
             user=json.dumps(request, ensure_ascii=False), schema=Curriculum)
@@ -91,39 +93,34 @@ class CurriculumAgent:
             raise CurriculumError('duplicate curriculum IDs')
         if any(p not in skills for s in skills.values() for p in s.prerequisites):
             raise CurriculumError('unknown prerequisite reference')
-        visiting, done = set(), set()
+        CurriculumAgent._ordered(skills)
 
-        def visit(identifier):
-            if identifier in visiting:
-                raise CurriculumError('prerequisite cycle')
-            if identifier in done:
-                return
-            visiting.add(identifier)
-            for prerequisite in skills[identifier].prerequisites:
-                visit(prerequisite)
-            visiting.remove(identifier)
-            done.add(identifier)
-
-        for identifier in skills:
-            visit(identifier)
+    @staticmethod
+    def _ordered(skills):
+        remaining={key:len(skill.prerequisites) for key,skill in skills.items()}
+        children={key:[] for key in skills}
+        for key,skill in skills.items():
+            for parent in skill.prerequisites:
+                children[parent].append(key)
+        ready=[key for key,count in remaining.items() if count==0]
+        heapq.heapify(ready)
+        ordered=[]
+        while ready:
+            key=heapq.heappop(ready)
+            ordered.append(skills[key])
+            for child in children[key]:
+                remaining[child]-=1
+                if remaining[child]==0:
+                    heapq.heappush(ready,child)
+        if len(ordered)!=len(skills):
+            raise CurriculumError('prerequisite cycle')
+        return ordered
 
     @staticmethod
     def ordered_skills(curriculum):
         CurriculumAgent.validate(curriculum)
         skills = {s.id: s for t in curriculum.topics for s in t.skills}
-        ordered, seen = [], set()
-
-        def visit(identifier):
-            if identifier in seen:
-                return
-            for prerequisite in sorted(skills[identifier].prerequisites):
-                visit(prerequisite)
-            seen.add(identifier)
-            ordered.append(skills[identifier])
-
-        for identifier in sorted(skills):
-            visit(identifier)
-        return ordered
+        return CurriculumAgent._ordered(skills)
 
     @staticmethod
     def persist(curriculum, path, *, overwrite=False):
@@ -147,6 +144,11 @@ class CurriculumAgent:
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
+        directory_fd=os.open(path.parent,os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
 
     @staticmethod
     def load(path):

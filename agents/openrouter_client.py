@@ -41,7 +41,13 @@ class OpenRouterClient:
         self.sleep = sleep
         self.base_url = (base_url or os.getenv('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1')).rstrip('/')
 
-    def complete(self, *, system: str, user: str, schema: type[BaseModel]):
+    def complete(self, *, system: str, user: str, schema: type[BaseModel], max_tokens=None):
+        from orchestration.progress import progress_step
+        with progress_step('provider','openrouter_complete'):
+            return self._complete(system=system,user=user,schema=schema,max_tokens=max_tokens)
+
+    def _complete(self, *, system, user, schema, max_tokens=None):
+        from orchestration.progress import progress_step
         if not self.model or not self.api_key or not self.model.strip() or not self.api_key.strip():
             raise OpenRouterError('OpenRouter model and API key must be configured')
         body = {
@@ -54,13 +60,20 @@ class OpenRouterClient:
         }
         if self.reasoning:
             body['reasoning'] = {'effort': self.reasoning}
+        if max_tokens is not None:
+            if type(max_tokens) is not int or not 1<=max_tokens<=65536:
+                raise ValueError('max_tokens must be an integer in 1..65536')
+            body['max_tokens']=max_tokens
         transient = {408, 429, 500, 502, 503, 504}
         for attempt in range(self.retries + 1):
             try:
-                response = self.transport(
-                    self.base_url + '/chat/completions',
-                    headers={'Authorization': f'Bearer {self.api_key}', 'Content-Type': 'application/json'},
-                    json=body, timeout=self.timeout)
+                with progress_step('provider','openrouter_request',attempt=attempt+1) as step:
+                    response = self.transport(
+                        self.base_url + '/chat/completions',
+                        headers={'Authorization': f'Bearer {self.api_key}', 'Content-Type': 'application/json'},
+                        json=body, timeout=self.timeout)
+                    if type(response.status_code) is int and response.status_code>=400:
+                        step['status']='failed'
             except (requests.Timeout, requests.ConnectionError):
                 if attempt < self.retries:
                     self.sleep(min(0.25 * 2 ** attempt, 1))
@@ -98,18 +111,26 @@ class OpenRouterClient:
                 raise OpenRouterError('OpenRouter request or structured response failed') from None
         raise OpenRouterError('OpenRouter request failed')
 
-    def stream_text(self, *, system: str, user: str):
+    def stream_text(self, *, system: str, user: str, max_tokens=8192):
+        """Yield actual content deltas and report provider progress when observed."""
+        from orchestration.progress import progress_step
+        with progress_step('provider','openrouter_stream'):
+            yield from self._stream_text(system=system,user=user,max_tokens=max_tokens)
+
+    def _stream_text(self, *, system, user, max_tokens=8192):
         """Yield actual content deltas from OpenRouter SSE, never reasoning deltas.
 
         A partial stream is not retried or accepted as a completed response.
         Closing the iterator closes the HTTP response.
         """
         import json
+        if type(max_tokens) is not int or not 1<=max_tokens<=65536:
+            raise ValueError('max_tokens must be an integer in 1..65536')
         if not self.model or not self.api_key:
             raise OpenRouterError('OpenRouter model and API key must be configured')
         body = {'model': self.model, 'messages': [{'role':'system','content':system},
                 {'role':'user','content':user}], 'stream':True, 'stream_options':{'include_usage':True},
-                'max_tokens':8192}
+                'max_tokens':max_tokens}
         if self.reasoning:
             body['reasoning'] = {'effort':self.reasoning}
         response = None

@@ -116,7 +116,8 @@ class SharedDatabaseStore:
                     connection.rollback()
                     return False
                 previous = json.loads(old['data'])
-                if data['curriculum'] != previous['curriculum'] or data['student_id'] != previous['student_id']:
+                if (data['curriculum'] != previous['curriculum'] or data['student_id'] != previous['student_id']
+                        or data.get('prepared_id') != previous.get('prepared_id')):
                     raise ValueError('session identity and curriculum are immutable')
                 if data.get('pending') and not previous.get('pending'):
                     batch = data['pending']

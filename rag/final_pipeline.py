@@ -54,6 +54,7 @@ from rag.loader import load_subject_documents
 
 _EMBED_MODEL_NAME = None
 _RERANKER = None
+_SNAPSHOT_MODELS = {}
 
 
 def setup_model():
@@ -67,18 +68,18 @@ def setup_model():
     return Settings.embed_model
 
 
-def get_subject_store(subject):
-    if subject not in SUBJECTS:
+def get_subject_store(subject, store_dir=None):
+    if subject not in SUBJECTS and store_dir is None:
         raise ValueError(f"Unknown subject: {subject}. Available subjects: {SUBJECTS}")
-    return STORES_DIR / subject
+    return Path(store_dir) if store_dir is not None else STORES_DIR / subject
 
 
-def get_manifest_path(subject):
-    return get_subject_store(subject) / "manifest.json"
+def get_manifest_path(subject, store_dir=None):
+    return get_subject_store(subject, store_dir) / "manifest.json"
 
 
-def get_bm25_path(subject):
-    return get_subject_store(subject) / "bm25_store.pkl"
+def get_bm25_path(subject, store_dir=None):
+    return get_subject_store(subject, store_dir) / "bm25_store.pkl"
 
 
 def calculate_hash(text):
@@ -106,8 +107,8 @@ def create_manifest(documents):
     return manifest
 
 
-def read_manifest(subject):
-    path = get_manifest_path(subject)
+def read_manifest(subject, store_dir=None):
+    path = get_manifest_path(subject, store_dir)
     if not path.exists():
         return {}
     try:
@@ -116,8 +117,8 @@ def read_manifest(subject):
         return {}
 
 
-def save_manifest(subject, manifest):
-    path = get_manifest_path(subject)
+def save_manifest(subject, manifest, store_dir=None):
+    path = get_manifest_path(subject, store_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(manifest, indent=4, ensure_ascii=False), encoding="utf-8"
@@ -151,7 +152,7 @@ def _tokenize(text):
     return re.findall(r"[a-zA-Z0-9_+#.-]+", text.lower())
 
 
-def _build_bm25_store(nodes, subject):
+def _build_bm25_store(nodes, subject, store_dir=None):
     payload = [
         {
             "id": node.node_id,
@@ -162,14 +163,14 @@ def _build_bm25_store(nodes, subject):
     ]
     tokenized = [_tokenize(item["text"]) for item in payload]
     bm25_data = {"nodes": payload, "tokenized_corpus": tokenized}
-    path = get_bm25_path(subject)
+    path = get_bm25_path(subject, store_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("wb") as file:
         pickle.dump(bm25_data, file, protocol=pickle.HIGHEST_PROTOCOL)
 
 
-def _load_bm25_store(subject):
-    path = get_bm25_path(subject)
+def _load_bm25_store(subject, store_dir=None):
+    path = get_bm25_path(subject, store_dir)
     if not path.exists():
         raise FileNotFoundError(
             f"BM25 index for '{subject}' is missing. Rebuild with build_index(..., force_rebuild=True)."
@@ -206,46 +207,57 @@ def _build_faiss_index(nodes):
     return index
 
 
-def load_index(subject):
+def load_index(subject, *, store_dir=None):
     """Load the subject's persisted FAISS index after validating its config."""
-    setup_model()
-    store_path = get_subject_store(subject)
-    manifest = read_manifest(subject)
+    store_path = get_subject_store(subject, store_dir)
+    manifest = read_manifest(subject, store_dir)
     if not (store_path / "index_store.json").exists():
         raise FileNotFoundError(f"No index found for {subject}. Build it first.")
-    if manifest.get("_index_config") != _config_signature():
+    if store_dir is None and manifest.get("_index_config") != _config_signature():
         raise RuntimeError(
             f"The saved index for '{subject}' was built with a different embedding/chunk configuration. "
             "Run build_index(subject, force_rebuild=True) before retrieval."
         )
 
+    # Immutable prepared snapshots carry their embedding model, including when a
+    # newer active subject version uses another profile. Never query an old index
+    # with embeddings from a different model.
+    model = manifest.get('_index_profile', {}).get('embedding_model')
+    if store_dir is not None and (not isinstance(model, str) or not model.strip()):
+        raise ValueError('Prepared index has no embedding model profile')
+    if model and model != EMBEDDING_MODEL:
+        if model not in _SNAPSHOT_MODELS:
+            _SNAPSHOT_MODELS[model] = HuggingFaceEmbedding(model_name=model, device='cpu')
+        embed_model = _SNAPSHOT_MODELS[model]
+    else:
+        embed_model = setup_model()
     vector_store = FaissVectorStore.from_persist_dir(str(store_path))
     storage_context = StorageContext.from_defaults(
         vector_store=vector_store, persist_dir=str(store_path)
     )
-    index = load_index_from_storage(storage_context)
+    index = load_index_from_storage(storage_context, embed_model=embed_model)
     print(f"Loaded index for: {subject}")
     return index
 
 
-def build_index(subject, force_rebuild=False):
+def build_index(subject, force_rebuild=False, *, documents=None, store_dir=None):
     """Build or safely reuse a subject index.
 
     Any source change triggers a full rebuild so FAISS and BM25 remain synchronized.
     If no source/config change exists, the persisted indexes are reused.
     """
-    if subject not in SUBJECTS:
+    if subject not in SUBJECTS and not (store_dir is not None and documents is not None):
         raise ValueError(f"Unsupported subject: {subject}")
 
     setup_model()
     print(f"\nBuilding RAG index for: {subject} [{EMBEDDING_MODEL}]")
-    raw_documents = get_documents(subject)
+    raw_documents = get_documents(subject) if documents is None else documents
     if not raw_documents:
         raise ValueError(f"No sources found for subject: {subject}")
 
     current_manifest = create_manifest(raw_documents)
-    old_manifest = read_manifest(subject)
-    store_path = get_subject_store(subject)
+    old_manifest = read_manifest(subject, store_dir)
+    store_path = get_subject_store(subject, store_dir)
     index_exists = (store_path / "index_store.json").exists()
     config_changed = old_manifest.get("_index_config") != _config_signature()
     source_changed = {
@@ -284,7 +296,7 @@ def build_index(subject, force_rebuild=False):
 
     if not force_rebuild and index_exists and not config_changed and not source_changed:
         print("No source or index-configuration changes. Reusing saved indexes.")
-        return load_index(subject)
+        return load_index(subject, store_dir=store_dir)
 
     print("Rebuilding FAISS and BM25 indexes to keep them synchronized...")
     if store_path.exists():
@@ -298,7 +310,7 @@ def build_index(subject, force_rebuild=False):
 
     index = _build_faiss_index(nodes)
     index.storage_context.persist(persist_dir=str(store_path))
-    _build_bm25_store(nodes, subject)
+    _build_bm25_store(nodes, subject, store_dir)
 
     current_manifest["_index_config"] = _config_signature()
     current_manifest["_index_profile"] = {
@@ -306,7 +318,7 @@ def build_index(subject, force_rebuild=False):
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
     }
-    save_manifest(subject, current_manifest)
+    save_manifest(subject, current_manifest, store_dir)
     print(f"Index created successfully: {len(nodes)} chunks")
     return index
 
@@ -348,21 +360,21 @@ def _get_reranker():
     return _RERANKER
 
 
-def retrieve(query, subject, index=None, top_k=TOP_K):
+def retrieve(query, subject, index=None, top_k=TOP_K, *, store_dir=None):
     """Retrieve relevant chunks; return the same dict keys used by QuestionWriter."""
     if not query or not query.strip():
         raise ValueError("query must be a non-empty string")
-    if subject not in SUBJECTS:
+    if subject not in SUBJECTS and store_dir is None:
         raise ValueError(f"Unsupported subject: {subject}")
     if index is None:
-        index = load_index(subject)
+        index = load_index(subject, store_dir=store_dir)
 
     dense_results = _dense_results(
         query, index, DENSE_CANDIDATES if HYBRID_SEARCH_ENABLED else top_k
     )
 
     if HYBRID_SEARCH_ENABLED:
-        bm25_nodes, bm25 = _load_bm25_store(subject)
+        bm25_nodes, bm25 = _load_bm25_store(subject, store_dir)
         sparse_scores = bm25.get_scores(_tokenize(query))
         sparse_order = sorted(
             range(len(sparse_scores)), key=lambda i: sparse_scores[i], reverse=True

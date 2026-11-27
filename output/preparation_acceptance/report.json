@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "source_characters": 136869,
+  "source_count": 6,
+  "curriculum_batches": 7,
+  "fresh_process_offline_restart": true,
+  "persisted_artifact_id": "749bff82b36e414ba77105c311015ffe",
+  "model": "openai/gpt-6-luna",
+  "reasoning": "high",
+  "pinned_real_retrieval": true,
+  "stream_matches_saved": true,
+  "chat_deltas": 210,
+  "calls_this_run": {
+    "curriculum": 0,
+    "index": 0,
+    "downloads": 0
+  },
+  "progress_events": 10,
+  "progress_order_verified": true,
+  "provider_deltas_between_start_and_finish": true
+}

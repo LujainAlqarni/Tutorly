@@ -2,10 +2,14 @@
 
 The orchestrator connects saved curricula, retrieval, question generation, independent verification, deterministic assessment/adaptation, and optional tutor feedback. It coordinates explicit Python steps; it is not an LLM supervisor. Public entry point: `orchestration.LearningOrchestrator`.
 
-For the complete local learner interface, automatic bounded subject preparation,
+For the complete local learner interface, explicit resumable subject preparation,
 Markdown quizzes/results, transcripts and streaming, use `build_workflow` as
 described in [LOCAL_WORKFLOW.md](LOCAL_WORKFLOW.md). The low-level core interfaces
 below remain available for teammate adapters and explicit curriculum snapshots.
+The workflow requires a published prepared subject and pins the matching index
+version. Low-level core sessions supplied with only a curriculum remain legacy,
+unversioned-index integrations; they do not acquire a prepared snapshot implicitly.
+See [SUBJECT_PREPARATION.md](SUBJECT_PREPARATION.md).
 
 ## Run and test
 
@@ -145,11 +149,20 @@ native-library build. No model, embedding profile or ranking algorithm is disabl
 
 ## Conversation and execution history
 
+Chat now uses persistent budgeted context with completed-turn tracking, quoted
+memory, older-message recall and durable compaction jobs. Run the separate memory
+worker to keep summaries current. See [context integration and worker
+commands](CONTEXT_MEMORY.md); chat, quiz and streaming method signatures remain
+compatible.
+
+Streaming workflow methods also emit live `progress` events for agent steps,
+tool calls and retries. See [progress event handling](STREAMING_PROGRESS.md).
+
 The default factory now enables correlated agent-run history with actual reported
 OpenRouter token/cost usage when available. Diagnostic failures do not affect
 learning-session correctness. Conversations/messages and explicit tool-call
 lifecycle interfaces are documented in [database/HISTORY.md](database/HISTORY.md).
-They are separate from authoritative grading records; the Tutor Agent and chat
-frontend are still future integrations.
+They are separate from authoritative grading records. The tutor is integrated;
+frontend and HTTP transport remain application integration work.
 
 See [STAGING.md](STAGING.md) for the combined Part 5/Part 6 integration and test commands.

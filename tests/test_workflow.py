@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
+from types import SimpleNamespace
 
 from database.workflow import WorkflowRepository
 from database.shared_store import SharedDatabaseStore
@@ -28,7 +29,7 @@ class WorkflowTests(unittest.TestCase):
         self.repo=WorkflowRepository(self.path)
         self.student=self.repo.student('Student')
         self.other=self.repo.student('Other')
-        self.preparer=Mock();self.preparer.prepare.return_value=curriculum()
+        self.preparer=Mock();self.preparer.load.return_value=SimpleNamespace(curriculum=curriculum(),artifact_id=None)
         self.chat=Chat()
         self.core=LearningOrchestrator(store=SharedDatabaseStore(self.path),retriever=Retriever(),writer=Writer(),verifier=OpenRouterVerifier(SemanticClient()))
         self.workflow=LearningWorkflow(orchestrator=self.core,repository=self.repo,preparer=self.preparer,chat_tutor=self.chat)
@@ -90,7 +91,7 @@ class WorkflowTests(unittest.TestCase):
     def test_true_streamed_chat_and_replay(self):
         events=self.workflow.stream_chat(self.student,self.sid,'Explain variables',request_id='turn1')
         self.assertEqual(next(events).type,'status')
-        first=next(events)
+        first=next(event for event in events if event.type=='delta')
         self.assertEqual(first.text,'## Explanation\n\n')
         remaining=list(events)
         self.assertEqual(remaining[-1].type,'complete')
@@ -118,7 +119,7 @@ class WorkflowTests(unittest.TestCase):
                 raise RuntimeError('secret')
         self.workflow.chat_tutor=Broken()
         events=list(self.workflow.stream_chat(self.student,self.sid,'Explain',request_id='broken'))
-        self.assertEqual([e.type for e in events],['status','delta','error'])
+        self.assertEqual([e.type for e in events if e.type!='progress'],['status','delta','error'])
         self.assertNotIn('secret',events[-1].model_dump_json())
         messages=self.repo.history.list_messages(self.student,self.started.conversation_id)
         self.assertFalse(any(m['content']=='Partial' for m in messages))
@@ -135,7 +136,7 @@ class WorkflowTests(unittest.TestCase):
         self.workflow.chat_tutor=Mock()
         self.workflow.chat_tutor.stream.return_value=upstream
         stream=self.workflow.stream_chat(self.student,self.sid,'Explain',request_id='cancelled')
-        next(stream);next(stream);stream.close()
+        next(event for event in stream if event.type=='delta');stream.close()
         self.assertTrue(upstream.closed)
         self.assertIsNone(self.repo.message(self.started.conversation_id, __import__('orchestration.workflow',fromlist=['_key'])._key('chat','cancelled')+':a'))
 
@@ -156,7 +157,7 @@ class WorkflowTests(unittest.TestCase):
     def test_invalid_student_fails_before_preparation(self):
         self.preparer.reset_mock()
         with self.assertRaises(OrchestrationError):self.workflow.start(999,'python')
-        self.preparer.prepare.assert_not_called()
+        self.preparer.load.assert_not_called()
 
     def test_whitespace_quote_matches_and_operators_do_not_change(self):
         from agents.evidence import source_quote

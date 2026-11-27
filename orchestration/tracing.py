@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
+from .progress import progress_step
 import math
 import re
 
@@ -25,7 +26,7 @@ class ExecutionHistory:
             state['id'] = self.repository.start_run(component=component, operation=operation,
                 session_id=state['session_id'], batch_id=state['batch_id'],
                 parent_run_id=parent['id'] if parent else None,
-                model=self.model if component in ('question_generation', 'verification', 'tutor', 'curriculum') else None,
+                model=self.model if component in ('question_generation', 'verification', 'tutor', 'curriculum', 'memory') else None,
                 metadata=state['metadata'])
         except Exception:
             pass  # History availability cannot turn a valid grade into a failed submission.
@@ -81,6 +82,9 @@ def traced(operation):
     def decorate(function):
         @wraps(function)
         def wrapped(self, session_id, *args, **kwargs):
+            with progress_step('orchestration',operation):
+                return execute(self,session_id,*args,**kwargs)
+        def execute(self, session_id, *args, **kwargs):
             if self.history is None:
                 return function(self, session_id, *args, **kwargs)
             batch_id = (args[0] if args else kwargs.get('batch_id')) if operation == 'submit_batch' else None

@@ -23,7 +23,7 @@ class HistoryTests(unittest.TestCase):
   init_db(self.db)
   with get_connection(self.db) as c:
    names={x[0] for x in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'")}
-  self.assertEqual(len(names),13)
+  self.assertEqual(len(names),16)
   cid=self.r.create_conversation(self.a,'Topic')
   with self.assertRaises(ValueError): self.r.add_message(self.b,cid,'user','bad')
   rid=self.r.start_run(component='t',operation='op',metadata={'api_key':'hidden','ok':1})

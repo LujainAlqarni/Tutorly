@@ -45,7 +45,7 @@ class HistoryRegressions(unittest.TestCase):
         init_db(path);init_db(path)
         with get_connection(path) as conn:
             tables=conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
-            self.assertEqual(len(tables),13)
+            self.assertEqual(len(tables),16)
             self.assertEqual(conn.execute('SELECT name FROM students').fetchone()[0],'Legacy')
 
     def test_conversation_owner_and_missing_student(self):
@@ -55,6 +55,20 @@ class HistoryRegressions(unittest.TestCase):
         with self.assertRaises(ValueError):self.repo.add_message(self.other,self.conv,'user','No')
         with self.assertRaises(sqlite3.IntegrityError):self.repo.create_conversation(999,'Missing')
         with self.assertRaises(ValueError):self.repo.create_conversation(True,'Invalid ID')
+
+    def test_migrate_existing_chat_preserves_messages_and_adds_turn_columns(self):
+        path=self.path.parent/'legacy-chat.db'
+        with sqlite3.connect(path) as conn:
+            conn.executescript(SCHEMA.split('CREATE TABLE IF NOT EXISTS conversation_memory(')[0])
+            conn.execute("INSERT INTO students(student_id,name) VALUES(1,'Legacy chat learner')")
+            conn.execute("INSERT INTO conversations(conversation_id,student_id,title) VALUES('old-chat',1,'Python')")
+            conn.execute("INSERT INTO messages(message_id,conversation_id,sequence,role,content) VALUES('old-message','old-chat',1,'user','Preserve my example')")
+        init_db(path);init_db(path)
+        with get_connection(path) as conn:
+            row=conn.execute("SELECT * FROM messages WHERE message_id='old-message'").fetchone()
+            self.assertEqual(row['content'],'Preserve my example')
+            self.assertEqual(row['turn_state'],'complete')
+            self.assertIsNone(row['reply_to_id'])
 
     def test_linked_conversation_and_run_ownership(self):
         sid=self.session();other_sid=self.session(self.other)

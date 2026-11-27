@@ -12,6 +12,8 @@ conversation tutor, Markdown output and transport-independent streaming events.
 from orchestration.factory import build_workflow
 
 workflow = build_workflow(database='data/tutorly.db')
+# Explicit administration, once before serving learner requests:
+workflow.prepare_subject('python')
 student = workflow.register_student('Alice')  # local name lookup, not authentication
 started = workflow.start(student, 'python')
 quiz = workflow.quiz(student, started.session_id)
@@ -53,25 +55,37 @@ For optional local interactive use:
 
 This is a terminal client, not a frontend integration or web route.
 
-## Preparation and limits
+## Explicit persistent preparation
 
-`start` calls `SubjectPreparer.prepare`: ensure/reuse the subject's actual RAG
-index, load the latest valid saved curriculum, or generate and atomically save an
-initial version. Within a preparer instance the index is checked once; call
-`prepare_subject(subject, rebuild_index=True)` after source/config changes.
-Curriculum versions are immutable. Explicit regeneration chooses the next version;
-`curriculum_version=N` pins session start to a requested saved/generated version.
-Corrupt latest versions cause a clear error, never a silent downgrade.
+`start` now loads a published prepared subject. It never downloads source text,
+builds an index or generates a curriculum. An absent version returns
+`SUBJECT_NOT_PREPARED`. Prepare once with:
 
-Source documents are loaded through the existing pipeline and split without
-omitting source text. The current CurriculumAgent limit is 100 chunks, 12,000
-characters/chunk and 100,000 characters total. Large production collections must
-be separated into focused subjects or have a separately reviewed curriculum
-installed with `CurriculumAgent.persist(curriculum, 'data/curricula/SUBJECT/vN.json')`.
-Oversized automatic curriculum builds fail explicitly; this implementation does
-not silently describe a few retrieval hits as a complete book/subject curriculum.
-The full production URL/PDF collection is not automatically certified by the
-scoped acceptance test.
+```bash
+.venv/bin/python -m orchestration.prepare python
+.venv/bin/python -m orchestration.prepare python --status
+# Only when checking source changes:
+.venv/bin/python -m orchestration.prepare python --refresh
+```
+
+Preparation freezes the full loaded sources, maps them in bounded requests, and
+checkpoints successful drafts by content/model/settings. There is no total subject
+character cap. Exact normalized skill names/objectives are consolidated
+deterministically; IDs and prerequisite references are remapped and the final
+graph is validated. This preserves the drafted objectives without putting all
+drafts into an oversized final model prompt. This is not semantic duplicate
+detection or a proof of educational completeness.
+
+Prepared data lives in `data/prepared_subjects`: source snapshots, checkpoints,
+immutable per-version indexes/curricula and an atomically switched active pointer.
+The SQLite learning session pins `prepared_id` alongside its curriculum snapshot.
+Refreshes cannot move a continuing session onto a newer index. Failed/interrupted
+refreshes preserve completed checkpoints and the previous ready version. A fresh
+process loads local artifacts without fetching sources or rebuilding embeddings.
+Use the same database and artifact directory across worker restarts.
+
+See [SUBJECT_PREPARATION.md](SUBJECT_PREPARATION.md) for runnable commands, paths,
+resumption, error/status handling, legacy-session behavior and verification.
 
 ## Streaming contract
 
@@ -80,6 +94,9 @@ for event in workflow.stream_respond(student, started.session_id,
                                      'Explain tuple immutability', request_id='turn-002'):
     if event.type == 'delta':
         print(event.text, end='', flush=True)
+    elif event.type == 'progress':
+        step = event.progress
+        print(step.kind, step.label, step.status, step.attempt)
     elif event.type == 'complete':
         reply = event.reply
     elif event.type == 'error':
@@ -91,6 +108,8 @@ and `stream_respond`. Each event is a Pydantic `StreamEvent` and can be serializ
 with `.model_dump_json()` by a future transport. Event types:
 
 - `status`: work began; stage describes preparation/generation/grading/chat.
+- `progress`: live agent/tool start and terminal updates; `event.progress`
+  identifies the step, parent, status and attempt. Keep these separate from Markdown.
 - `delta`: a piece of learner-visible Markdown text.
 - `complete`: one finished `WorkflowReply` with final Markdown and allowlisted
   typed quiz/result data when applicable.
@@ -102,7 +121,13 @@ end with a successful stop and DONE sentinel. Malformed/refused/truncated stream
 fail; streams are not automatically retried after partial output. Closing an
 iterator closes its HTTP response. Provider calls have configured timeouts and
 output bounds. Cancellation or failure does not persist a partial assistant answer
-as completed; the learner request remains in the transcript.
+as completed; the learner request remains in the transcript. Close the iterator
+on disconnect. Blocked I/O still runs until its next checkpoint or configured
+timeout; cleanup closes the HTTP response on the producer thread.
+
+Nested steps are forwarded while synchronous calls are running, using a bounded
+worker-thread bridge. See [live progress handling](STREAMING_PROGRESS.md) for
+the event schema, cancellation behavior, retries, safe labels and backend usage.
 
 **Quiz and graded-tutor responses are buffered for validation first**, then their
 safe Markdown is emitted in chunks. Status events are immediate, but raw generated
@@ -112,11 +137,14 @@ cannot be interrupted just by inspecting another event; transports may close the
 iterator, and configured network timeouts remain the upper bound on blocked I/O.
 
 Pending quizzes block conversational explanations to prevent answer-key bypass.
-After grading, chat retrieves source context and uses recent user/assistant
-messages (up to 20 turns / 12,000 characters; long prior messages are explicitly
-shortened for context). Source material and chat history are treated as untrusted
-data. The transcript stores full bounded content; diagnostics store only selected
-metadata. Chat never changes the authoritative score/progress tables.
+After grading, chat uses a budgeted context packet containing authoritative
+grading state, educational sources, recent complete turns, grounded summaries
+and preferences, and relevant older message excerpts. Whole code blocks remain
+intact. Source material and chat history are treated as untrusted data. The
+transcript stores full bounded content; diagnostics store only selected metadata.
+Chat never changes authoritative score/progress tables. Run the separate memory
+worker alongside the backend to maintain summaries; see [context setup and
+budgets](CONTEXT_MEMORY.md). Recent history and recall work while it is offline.
 
 A stable `request_id` makes completed chat retries return saved Markdown without
 another model call. Reusing it with different content fails. Simultaneous/interrupted
@@ -131,6 +159,8 @@ first rendered response wins over later best-effort tutor enrichment.
 .venv/bin/python -m unittest tests.test_workflow tests.test_streaming tests.test_preparation -v
 # Explicitly billable scoped real-index + live-model output acceptance:
 OMP_NUM_THREADS=1 .venv/bin/python -m evaluation.workflow_acceptance
+# Explicitly billable large-source preparation, durable storage and offline restart:
+OMP_NUM_THREADS=1 .venv/bin/python -m evaluation.preparation_acceptance
 ```
 
 The opt-in check prepares a real scoped Python index from local material and one

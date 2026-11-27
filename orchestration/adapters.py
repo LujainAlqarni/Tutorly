@@ -41,10 +41,22 @@ class OpenRouterVerifier:
 
 
 class RAGRetriever:
+    def __init__(self, preparer=None):
+        self.preparer = preparer
+
     def retrieve(self, subject, query):
+        if self.preparer is not None:
+            raise ValueError('This learning session has no pinned prepared version; start a prepared session')
         # Heavy embedding/RAG imports stay out of ordinary orchestrator imports.
         from rag.final_pipeline import retrieve
         return retrieve(query=query, subject=subject)
+
+    def retrieve_prepared(self, subject, query, artifact_id):
+        if self.preparer is None:
+            raise ValueError('Prepared retrieval requires an artifact registry')
+        bundle = self.preparer.artifact(subject, artifact_id)
+        from rag.final_pipeline import retrieve
+        return retrieve(query=query, subject=subject, store_dir=bundle.index_dir)
 
 
 class LocalChunksRetriever:

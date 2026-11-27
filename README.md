@@ -1,5 +1,11 @@
 # Tutorly – Adaptive AI Learning Agent
 
+Persistent chat context, summary-worker setup, memory tables and prompt budgets:
+[Context integration guide](CONTEXT_MEMORY.md).
+
+Live agent/tool updates and backend stream handling:
+[Streaming progress guide](STREAMING_PROGRESS.md).
+
 ## Session orchestration
 
 A persistent learning-session orchestrator is implemented under `orchestration/`.
@@ -8,10 +14,14 @@ independent verification, and the restored assessment/adaptation implementation.
 See [Orchestrator setup and integration](ORCHESTRATOR.md) for public interfaces,
 teammate adapters, SQLite persistence, tests and demos. The frontend remains future work; the Tutor Agent is integrated on staging.
 
-The local `LearningWorkflow` now prepares subjects, returns Markdown quizzes,
+The local `LearningWorkflow` loads explicitly prepared subjects, returns Markdown quizzes,
 accepts learner answers, grades them, saves transcripts and streams explanations
 through OpenRouter. It exposes typed Python events without HTTP routes or frontend
 connections. See [local workflow, streaming and inspected examples](LOCAL_WORKFLOW.md).
+Prepare a subject with `python -m orchestration.prepare python`; learner startup
+loads its published curriculum/index without rebuilding or downloading sources.
+Large sources are processed in checkpointed batches. See
+[persistent preparation and restart](SUBJECT_PREPARATION.md).
 
 The shared schema also includes conversations/messages and agent/tool execution
 history. Default orchestration records stage runs and available OpenRouter usage;

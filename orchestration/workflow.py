@@ -6,6 +6,8 @@ from .markdown import quiz_markdown, result_markdown, parse_answers, label
 from .orchestrator import OrchestrationError
 from .preparation import SubjectPreparationError
 from agents.verifier import _context_chunks
+from database.context_memory import ContextError
+from .progress import progress_step, stream_execution
 
 
 def _key(kind, identifier):
@@ -13,16 +15,35 @@ def _key(kind, identifier):
 
 
 class LearningWorkflow:
-    def __init__(self, *, orchestrator, repository, preparer, chat_tutor):
+    def __init__(self, *, orchestrator, repository, preparer, chat_tutor, context_manager=None, memory_extractor=None):
         self.orchestrator=orchestrator
         self.repository=repository
         self.preparer=preparer
         self.chat_tutor=chat_tutor
+        if context_manager is None:
+            from .context import ContextManager
+            from database.context_memory import ContextRepository
+            context_manager=ContextManager(ContextRepository(repository.path))
+        self.context_manager=context_manager
+        self.memory_extractor=memory_extractor
+
+    def process_memory(self, *, max_jobs=10, extractor=None):
+        """Explicit worker/drain hook. Never performs compaction on the answer stream."""
+        from .memory_worker import MemoryWorker
+        chosen=extractor if extractor is not None else self.memory_extractor
+        if chosen is None:
+            raise ValueError('Supply a memory extractor for a custom orchestrator')
+        return MemoryWorker(self.context_manager.repository,chosen,budget=self.context_manager.budget,
+                            history=self.orchestrator.history).drain(max_jobs=max_jobs)
 
     def register_student(self, name):
         return self.repository.student(name)
 
     def prepare_subject(self, subject, **kwargs):
+        with progress_step('curriculum','prepare_subject'):
+            return self._prepare_subject(subject,**kwargs)
+
+    def _prepare_subject(self, subject, **kwargs):
         if self.orchestrator.history is not None:
             with self.orchestrator.history.span('curriculum','prepare_subject'):
                 return self.preparer.prepare(subject,**kwargs)
@@ -42,13 +63,20 @@ class LearningWorkflow:
                              request_id=request_id or str(uuid4()),**kwargs)
 
     def _pair(self, student, cid, key, user, assistant):
-        return self.repository.publish_pair(student,cid,key,user,assistant)
+        with progress_step('storage','publish_transcript'):
+            return self.repository.publish_pair(student,cid,key,user,assistant)
 
     def start(self, student_id, subject, *, curriculum_version=None):
         try:self.repository.require_student(student_id)
         except ValueError:raise OrchestrationError('student','NOT_FOUND','Student not found') from None
-        curriculum=self.prepare_subject(subject,version=curriculum_version)
-        session=self.orchestrator.start_session(str(student_id),subject,curriculum=curriculum)
+        try:
+            with progress_step('preparation','load_prepared_subject'):
+                prepared=self.preparer.load(subject,version=curriculum_version)
+        except SubjectPreparationError as error:
+            raise OrchestrationError('preparation',error.code,str(error)) from None
+        curriculum=prepared.curriculum
+        with progress_step('storage','start_session'):
+            session=self.orchestrator.start_session(str(student_id),subject,curriculum=curriculum,prepared_id=prepared.artifact_id)
         cid=self._conversation(student_id,session.session_id)
         text=f'## Ready to learn {label(subject)}\n\nYour learning session is ready. Request a **quiz** to begin. Curriculum version: **{curriculum.version}**.'
         self.repository.history.add_message(student_id,cid,'assistant',text,client_message_id='welcome')
@@ -67,7 +95,6 @@ class LearningWorkflow:
     def quiz(self, student_id, session_id):
         cid=self._conversation(student_id,session_id)
         view=self.orchestrator.get_session(session_id)
-        if view.pending_batch is None:self.preparer.ensure_index(view.subject)
         batch=self.orchestrator.generate_batch(session_id)
         text=quiz_markdown(batch,skill_name=self._skill_name(session_id,batch.skill_id))
         text=self._pair(student_id,cid,'quiz:'+batch.batch_id,'Request a quiz.',text)
@@ -109,12 +136,15 @@ class LearningWorkflow:
         yield StreamEvent(type='complete',reply=reply)
 
     def _stream_ready(self, stage, function):
+        yield from stream_execution(lambda:self._ready_events(stage,function))
+
+    def _ready_events(self, stage, function):
         yield StreamEvent(type='status',stage=stage)
         try:
             reply=function()
             yield from self._completed(reply)
         except Exception as error:
-            yield StreamEvent(type='error',error_code=error.code if isinstance(error,OrchestrationError) else 'PREPARATION_FAILED' if isinstance(error,SubjectPreparationError) else 'WORKFLOW_FAILED',
+            yield StreamEvent(type='error',error_code=error.code if isinstance(error,(OrchestrationError,SubjectPreparationError)) else 'WORKFLOW_FAILED',
                               text=str(error) if isinstance(error,(OrchestrationError,SubjectPreparationError)) else 'The request could not be completed.')
 
     def chat(self, student_id, session_id, message, *, request_id=None):
@@ -125,7 +155,11 @@ class LearningWorkflow:
         return result
 
     def stream_chat(self, student_id, session_id, message, *, request_id=None):
+        yield from stream_execution(lambda:self._chat_events(student_id,session_id,message,request_id=request_id))
+
+    def _chat_events(self, student_id, session_id, message, *, request_id=None):
         yield StreamEvent(type='status',stage='preparing_explanation')
+        token=None;cid=None;completed=False
         try:
             cid=self._conversation(student_id,session_id)
             if not isinstance(message,str) or not message.strip() or len(message)>8000:
@@ -139,28 +173,38 @@ class LearningWorkflow:
                     'Please submit your pending quiz before requesting explanations. Your answer key stays hidden until grading.',session_id,cid,request_id))
                 return
             key=_key('chat',request_id)
-            claimed=self.repository.claim(student_id,cid,message,key+':u')
-            if not claimed:
-                cached=self.repository.message(cid,key+':a')
-                if cached:
-                    yield from self._completed(self._reply('explanation',cached['content'],session_id,cid,request_id))
-                    return
-                raise OrchestrationError('tutor','INCOMPLETE_TURN','This request is still running or was interrupted. Use a new request ID to retry.')
+            turn=self.context_manager.repository.begin_turn(student_id,cid,key,message)
+            if turn['cached'] is not None:
+                yield from self._completed(self._reply('explanation',turn['cached'],session_id,cid,request_id))
+                return
+            token=turn['token']
             history=self.orchestrator.history
             if history is None:
                 from contextlib import nullcontext
                 scope=nullcontext()
             else:
                 scope=history.span('tutor','conversation',session_id=session_id)
-            with scope:
-                self.preparer.ensure_index(view.subject)
+            with progress_step('tutor','conversation'), scope as span:
+                _,record=self.orchestrator._read(session_id)
                 chunks=self.orchestrator._execute('retrieval','retrieve_chat_context',lambda:_context_chunks(
-                    self.orchestrator.retriever.retrieve(view.subject,message)))
-                recent=self.repository.recent(student_id,cid,exclude_key=key+':u')
+                    self.orchestrator.retrieve_context(record,message)))
+                with progress_step('context','assemble_context'):
+                    packet=self.context_manager.build(student_id,cid,session_id,message,chunks)
+                if isinstance(span,dict):
+                    span['metadata'].update(context_input_estimate=packet.audit['estimated_input_tokens'],
+                        context_counter=packet.audit['counter'],memory_revision=packet.audit['memory_revision'],
+                        context_messages=packet.audit['selected_messages'],context_omissions=packet.audit['omitted_items'])
+                memory=self.context_manager.repository
+                memory.renew_turn(student_id,cid,token)
+                renew_at=memory.clock()+memory.turn_seconds/3
                 pieces=[];characters=0
-                stream=self.chat_tutor.stream(subject=view.subject,message=message,messages=recent,context=chunks)
+                stream=self.chat_tutor.stream(subject=view.subject,message=message,messages=packet.recent_messages,
+                                             context=packet.sources,context_packet=packet)
                 try:
                     for piece in stream:
+                        if memory.clock()>=renew_at:
+                            memory.renew_turn(student_id,cid,token)
+                            renew_at=memory.clock()+memory.turn_seconds/3
                         if not isinstance(piece,str):raise ValueError('Invalid stream delta')
                         characters+=len(piece)
                         if characters>30000:raise ValueError('Explanation too large')
@@ -171,12 +215,18 @@ class LearningWorkflow:
                     if close is not None:close()
                 text=''.join(pieces)
                 if not text.strip():raise ValueError('Empty explanation')
-                self.repository.history.add_message(student_id,cid,'assistant',text,client_message_id=key+':a')
+                with progress_step('storage','complete_turn'):
+                    memory.complete_turn(student_id,cid,key,token,text,session_version=packet.session_version)
+                completed=True
                 reply=self._reply('explanation',text,session_id,cid,request_id)
             yield StreamEvent(type='complete',reply=reply)
         except Exception as error:
-            yield StreamEvent(type='error',error_code=error.code if isinstance(error,OrchestrationError) else 'EXPLANATION_FAILED',
+            yield StreamEvent(type='error',error_code=error.code if isinstance(error,(OrchestrationError,ContextError)) else 'EXPLANATION_FAILED',
                               text='Explanation could not be completed. Partial text is not saved as a completed answer.')
+        finally:
+            if token is not None and not completed:
+                try:self.context_manager.repository.abort_turn(student_id,cid,token)
+                except Exception:pass  # A storage outage leaves a pending, expiring lease, never a fake success.
 
     def respond(self, student_id, session_id, message, *, request_id=None):
         if not isinstance(message,str):raise ValueError('message must be text')

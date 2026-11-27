@@ -28,4 +28,9 @@ jobs:
           part5_assessment_adaptation.tests.test_assessment
           part5_assessment_adaptation.tests.test_integration
           tests.test_tutor_agent
-          tests.test_staging_integration -v
+          tests.test_staging_integration
+          tests.test_workflow tests.test_streaming tests.test_preparation
+          tests.test_curriculum_batches tests.test_prepared_workflow
+          tests.test_prepared_rag
+          tests.test_context_memory tests.test_context_manager
+          tests.test_memory_worker tests.test_context_integration tests.test_progress -v

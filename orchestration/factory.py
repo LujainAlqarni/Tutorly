@@ -24,15 +24,23 @@ def build_orchestrator(*, database=None, retriever=None, tutor=_DEFAULT_TUTOR):
         writer=OpenRouterWriter(client), verifier=OpenRouterVerifier(client), tutor=tutor, shuffle_options=True)
 
 
-def build_workflow(*, database=None, retriever=None, preparer=None, chat_tutor=None, tutor=_DEFAULT_TUTOR):
+def build_workflow(*, database=None, retriever=None, preparer=None, chat_tutor=None, tutor=_DEFAULT_TUTOR, artifact_dir=None,
+                   context_policy=None, token_counter=None, memory_extractor=None):
     """Complete local interface: no HTTP routes or frontend required."""
     from database.workflow import WorkflowRepository
     from agents.conversation_tutor import ConversationTutor
     from .workflow import LearningWorkflow
+    from .context import ContextManager, PromptBudget
+    from database.context_memory import ContextRepository
+    from agents.memory_extractor import MemoryExtractor
     core=build_orchestrator(database=database,retriever=retriever,tutor=tutor)
     if preparer is None:
         from .preparation import SubjectPreparer
         from agents.curriculum_agent import CurriculumAgent
-        preparer=SubjectPreparer(curriculum_agent=CurriculumAgent(core.writer.client))
+        preparer=SubjectPreparer(curriculum_agent=CurriculumAgent(core.writer.client),artifact_dir=artifact_dir)
+    if retriever is None:
+        core.retriever=RAGRetriever(preparer=preparer)
     return LearningWorkflow(orchestrator=core,repository=WorkflowRepository(core.store.path),
-        preparer=preparer,chat_tutor=chat_tutor if chat_tutor is not None else ConversationTutor(core.writer.client))
+        preparer=preparer,chat_tutor=chat_tutor if chat_tutor is not None else ConversationTutor(core.writer.client),
+        context_manager=ContextManager(ContextRepository(core.store.path),budget=PromptBudget(context_policy,token_counter)),
+        memory_extractor=memory_extractor if memory_extractor is not None else MemoryExtractor(core.writer.client))

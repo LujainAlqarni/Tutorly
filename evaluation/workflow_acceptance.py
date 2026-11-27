@@ -36,6 +36,7 @@ def main():
             print('Missing learner-visible example correctly rejected',flush=True)
             workflow.preparer=SubjectPreparer(curriculum_agent=CurriculumAgent(workflow.orchestrator.writer.client),
                 curriculum_dir=temp/'curricula',index_builder=rag.build_index,document_loader=rag.get_documents,subjects=['python'])
+            workflow.orchestrator.retriever.preparer=workflow.preparer
             student=workflow.register_student('Acceptance learner')
             real_writer=workflow.orchestrator.writer
             class RecordingWriter:
@@ -58,6 +59,7 @@ def main():
                     return result
             workflow.orchestrator.verifier=RecordingVerifier()
             print('Preparing real index and curriculum',flush=True)
+            workflow.prepare_subject('python')
             started=workflow.start(student,'python')
             quiz_events=list(workflow.stream_quiz(student,started.session_id))
             assert quiz_events[-1].type=='complete', quiz_events[-1]
