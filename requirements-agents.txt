@@ -1,0 +1,4 @@
+# Isolated curriculum and verification development; no RAG models required.
+pydantic>=2.7,<3
+python-dotenv>=1,<2
+requests>=2.31,<3

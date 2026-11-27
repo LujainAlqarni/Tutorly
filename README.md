@@ -1,5 +1,19 @@
 # Tutorly – Adaptive AI Learning Agent
 
+## Session orchestration
+
+A persistent learning-session orchestrator is implemented under `orchestration/`.
+It connects saved curricula, existing RAG retrieval, OpenRouter question generation,
+independent verification, and the restored assessment/adaptation implementation.
+See [Orchestrator setup and integration](ORCHESTRATOR.md) for public interfaces,
+teammate adapters, SQLite persistence, tests and demos. Frontend and Tutor Agent
+implementation remain future work.
+
+The shared schema also includes conversations/messages and agent/tool execution
+history. Default orchestration records stage runs and available OpenRouter usage;
+chat/tool storage interfaces are ready for future agents. See
+[History interfaces](database/HISTORY.md).
+
 ## 1. Project Overview
 
 **Tutorly** is an Adaptive AI Learning Agent designed to provide personalized learning experiences based on each student's knowledge level, performance, and learning progress.
@@ -163,34 +177,17 @@ The indexing command prepares or updates the knowledge indexes; it does not prom
 
 ### Phase 2 – Curriculum Agent
 
-**Status: Planned**
+**Status: Implemented as a standalone module**
 
-The Curriculum Agent will organize the educational materials into a structured learning map.
+`agents/curriculum_agent.py` uses OpenRouter to draft structured topics, skills,
+learning objectives, and prerequisite relationships from caller-supplied source
+chunks. It validates requested metadata, source references, unique IDs and acyclic
+prerequisites, and supports atomic versioned JSON persistence and loading.
 
-**Expected responsibilities:**
-- Identify topics and subtopics.
-- Organize topics into skills and learning objectives.
-- Define relationships and dependencies between skills.
-- Create a structured representation of the curriculum.
-
-**Planned technologies:**
-- Python
-- LLM API
-- Pydantic for structured outputs
-- RAG System
-
-**Implementation Approaches:**
-
-The curriculum can be developed using either of the following approaches:
-
-AI-Based Approach: Use an LLM to analyze educational content, identify skills, and automatically organize them into a structured learning map.
-
-Static Approach: Define the topics, skills, subskills, and learning objectives manually in advance and store them in a predefined structure. This approach does not require AI-based curriculum generation.
-
-**Expected output:**
-A structured skill map that represents the learning content and its relationships.
-
-**Note:** The implementation approach will depend on the available development time and project requirements. If time is limited, a predefined static curriculum can be used as an alternative to simplify implementation while maintaining the core adaptive learning functionality.
+Curricula are AI-generated drafts for review. IDs remain stable within saved
+versions; large-subject partitioning and learner-progress migration are future
+integration work. See [Curriculum and verification integration](CURRICULUM_VERIFICATION.md)
+for setup, limits, contracts and runnable examples.
 
 ### Phase 3 – Question Generation Agent
 
@@ -257,42 +254,29 @@ Evidence validation checks whether each generated quotation appears as a contigu
 
 ### Phase 4 – Verification Agent
 
-**Status: Planned**
+**Status: Implemented as a standalone module**
 
-The Verification Agent will independently evaluate the generated questions and answers before presenting them to students.
+`agents/verifier.py` accepts the existing question writer's structured output,
+checks each question's structure and exact evidence against supplied source chunks,
+and requires an independent OpenRouter semantic review before approval. Results
+include per-question approval/rejection/error decisions, reasons and matching
+source references. Provider failures and malformed reviews cannot approve questions.
 
-**Expected responsibilities:**
-- Verify question accuracy.
-- Check whether the correct answer is supported by the retrieved context.
-- Identify incorrect or unsupported information.
-- Extract supporting evidence.
-- Return a verification result.
-
-**Planned technologies:**
-- Python
-- Gemini API
-- RAG context
-- Python-based validation logic
+MCQ and True/False are supported. This module does not yet connect the writer to
+assessment automatically; the orchestrator is a later phase. See
+[Curriculum and verification integration](CURRICULUM_VERIFICATION.md) for contracts,
+limitations, offline regression tests and the opt-in live acceptance check.
 
 ### Phase 5 – Assessment Engine
 
-**Status: Planned**
+**Status: Implemented and integrated**
 
-This component will evaluate student responses and determine their performance.
-
-**Expected responsibilities:**
-- Evaluate submitted answers.
-- Calculate scores.
-- Track performance for individual skills.
-- Identify strengths and weaknesses.
-- Update student progress.
-
-**Planned technologies:**
-- Python
-- Rule-based evaluation
-- Database
-
-Answer grading will be deterministic whenever possible, rather than relying on an LLM to decide whether an objective answer is correct.
+The original assessment branch implementation is restored under `assessment/`.
+The orchestrator grades approved five-question MCQ batches deterministically,
+records observed skill accuracy, and updates difficulty using the original policy.
+The shared database receives questions, practice rounds, answer attempts and report
+progress in the same transaction as private session state. No True/False grading
+is claimed by this integrated MCQ policy.
 
 ### Phase 6 – Tutor Agent
 
@@ -314,24 +298,14 @@ The Tutor Agent will provide personalized explanations and feedback based on stu
 
 ### Phase 7 – Adaptation and Learning Path
 
-**Status: Planned**
+**Status: Implemented and integrated with the existing rule-based policy**
 
-This component will determine what the student should learn or practice next.
+Skill selection gives initial exposure, then revisits the lowest observed accuracy.
+Prerequisites enforce exposure, not an invented mastery threshold. Difficulty
+updates use five-question accuracy and trailing batch-end streaks. The separate
+legacy report mastery heuristic is retained for database compatibility; it is not
+a validated mastery probability. See [shared persistence](database/ORCHESTRATION.md).
 
-**Expected responsibilities:**
-- Analyze student performance.
-- Identify knowledge gaps.
-- Select the next skill or topic.
-- Adjust question difficulty.
-- Recommend targeted learning activities.
-- Update the student's learning path.
-
-**Planned technologies:**
-- Python
-- Rule-based decision logic
-- Assessment Engine
-- Student progress data
-- 
 ### Phase 8 – Frontend and User Interface
 
 **Status: Planned**
@@ -358,44 +332,26 @@ The frontend framework will be selected based on the project requirements and av
 
 ### Phase 9 – Database and Application Integration
 
-**Status: Planned**
+**Status: Backend learning workflow and shared SQLite persistence implemented**
 
-Integrate the different components into a complete application.
-
-**Expected responsibilities:**
-- Store student profiles and learning progress.
-- Store assessment results and generated questions.
-- Connect the agents and supporting components.
-- Manage communication between system components.
-- Provide an interface for students to interact with Tutorly.
-
-**Potential technologies:**
-- Python
-- SQLite or MySQL
-- FastAPI
-- Streamlit
-
-The final technology choices will be confirmed during implementation.
+`orchestration/` connects saved curricula, real RAG retrieval, OpenRouter question
+writing, independent verification and the restored assessment/adaptation policy.
+`database/shared_store.py` maintains atomic private session state alongside the
+team's students, skills, question bank, rounds, attempts and progress tables.
+It supports restart/replay, shared history loading, safe question reuse and
+concurrent compare-and-swap updates. Frontend, authenticated access and the actual
+Tutor Agent remain separate future work.
 
 ### Phase 10 – Testing and Evaluation
 
-**Status: Planned**
+**Status: Automated regression and scoped live acceptance implemented**
 
-Evaluate the complete system and measure its performance.
-
-**Expected evaluation areas:**
-- Retrieval quality.
-- Question generation quality.
-- Answer accuracy.
-- Verification reliability.
-- Feedback quality.
-- Adaptation effectiveness.
-- Overall system performance.
-
-**Planned technologies:**
-- Pytest
-- RAGAS
-- Custom evaluation metrics
+Run the offline suite and opt-in real-model checks using
+[ORCHESTRATOR.md](ORCHESTRATOR.md). The acceptance harness
+`evaluation/integration_acceptance.py` exercises a focused real Python/ML corpus
+through BGE embeddings, FAISS/BM25/RRF, Cross-Encoder reranking, OpenRouter agents,
+shared SQLite reports and restart/replay. It does not index the entire production
+source list or establish general educational effectiveness.
 
 ## 5. Technology Stack
 
@@ -412,8 +368,8 @@ Evaluate the complete system and measure its performance.
 | PDF Processing | PyPDF |
 | Question Generation | Gemini API (Google Gen AI SDK) |
 | Question Verification | Gemini API |
-| Backend | FastAPI (planned) |
-| Database | SQLite / MySQL (to be finalized) |
+| Backend | Python orchestration; no HTTP framework yet |
+| Database | SQLite with shared reports and atomic session persistence |
 | Interface | Streamlit (planned) |
 | Testing | Pytest |
 | RAG Evaluation | RAGAS |

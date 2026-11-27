@@ -1,6 +1,14 @@
 """Subject-specific RAG pipeline: FAISS dense retrieval + BM25 + RRF + reranking."""
 
 import hashlib
+import os
+import sys
+
+# macOS FAISS and PyTorch wheels can load separate OpenMP runtimes. Their
+# concurrent worker pools crashed during real embedding acceptance tests.
+# Set the default before importing either library; retain an explicit user override.
+if sys.platform == "darwin":
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
 import json
 import pickle
 import re

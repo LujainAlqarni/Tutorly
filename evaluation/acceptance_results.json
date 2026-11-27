@@ -1,0 +1,83 @@
+{
+  "timestamp_utc": "2026-11-25T03:08:36.495048+00:00",
+  "model": "openai/gpt-6-luna",
+  "scope": "Focused real corpus, not the entire production URL/PDF collection",
+  "profile": "improved: BGE embeddings, FAISS + BM25 + RRF + cross-encoder",
+  "subjects": {
+    "python": {
+      "urls": [
+        "https://docs.python.org/3/tutorial/datastructures.html",
+        "https://docs.python.org/3/tutorial/controlflow.html"
+      ],
+      "pdf_original_pages": null,
+      "retrieved_chunks": 6,
+      "curriculum_topics": 3,
+      "curriculum_skills": 7,
+      "approved_questions": 5,
+      "graded_answers": 5,
+      "shared_attempts": 5,
+      "rounds": 1,
+      "replay_restart": "passed",
+      "index_reuse": "passed",
+      "hybrid_reranking": "passed",
+      "handcrafted_verifier_cases": {
+        "total": 6,
+        "matched_expected": 6,
+        "expected": {
+          "python-0-False": "approved",
+          "python-0-True": "rejected",
+          "python-1-False": "approved",
+          "python-1-True": "rejected",
+          "python-2-False": "approved",
+          "python-2-True": "rejected"
+        },
+        "actual": {
+          "python-0-False": "approved",
+          "python-0-True": "rejected",
+          "python-1-False": "approved",
+          "python-1-True": "rejected",
+          "python-2-False": "approved",
+          "python-2-True": "rejected"
+        }
+      }
+    },
+    "machine_learning": {
+      "urls": [
+        "https://scikit-learn.org/stable/getting_started.html"
+      ],
+      "pdf_original_pages": "20-49",
+      "retrieved_chunks": 6,
+      "curriculum_topics": 3,
+      "curriculum_skills": 7,
+      "approved_questions": 5,
+      "graded_answers": 5,
+      "shared_attempts": 5,
+      "rounds": 1,
+      "replay_restart": "passed",
+      "index_reuse": "passed",
+      "hybrid_reranking": "passed",
+      "handcrafted_verifier_cases": {
+        "total": 6,
+        "matched_expected": 6,
+        "expected": {
+          "machine_learning-0-False": "approved",
+          "machine_learning-0-True": "rejected",
+          "machine_learning-1-False": "approved",
+          "machine_learning-1-True": "rejected",
+          "machine_learning-2-False": "approved",
+          "machine_learning-2-True": "rejected"
+        },
+        "actual": {
+          "machine_learning-0-False": "approved",
+          "machine_learning-0-True": "rejected",
+          "machine_learning-1-False": "approved",
+          "machine_learning-1-True": "rejected",
+          "machine_learning-2-False": "approved",
+          "machine_learning-2-True": "rejected"
+        }
+      }
+    }
+  },
+  "status": "passed",
+  "reasoning_effort": "high"
+}
