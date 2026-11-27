@@ -1,1 +1,2 @@
-"""Restored Part 5 assessment and adaptation implementation."""
+"""Compatibility package; grading is implemented in part5_assessment_adaptation."""
+from .assessment import *
