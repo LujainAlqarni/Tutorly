@@ -1,10 +1,12 @@
 """Coordinate approved practice batches and atomic, replay-safe grading."""
 from uuid import uuid4
+from random import SystemRandom
 from .tracing import traced
 
 from agents.contracts import Curriculum, VerificationResult
 from agents.curriculum_agent import CurriculumAgent
 from agents.verifier import _context_chunks
+from agents.evidence import source_quote
 from assessment.assessment import skill_accuracy
 from .adapters import ExistingAssessment, _state
 from part5_assessment_adaptation.integration import question_from_pipeline
@@ -23,7 +25,7 @@ class OrchestrationError(RuntimeError):
 
 
 class LearningOrchestrator:
-    def __init__(self, *, store, retriever, writer, verifier, assessment=None, tutor=None, max_generation_attempts=3, history=None):
+    def __init__(self, *, store, retriever, writer, verifier, assessment=None, tutor=None, max_generation_attempts=3, history=None, shuffle_options=False):
         if type(max_generation_attempts) is not int or not 1 <= max_generation_attempts <= 5:
             raise ValueError('max_generation_attempts must be in 1..5')
         self.history = history
@@ -34,6 +36,7 @@ class LearningOrchestrator:
         self.assessment = assessment if assessment is not None else ExistingAssessment()
         self.tutor = tutor
         self.max_generation_attempts = max_generation_attempts
+        self.shuffle_options = shuffle_options
 
     def _execute(self, component, operation, function, *, metadata=None):
         if self.history is None:
@@ -133,6 +136,7 @@ class LearningOrchestrator:
                     continue
                 prompt = data.get('question')
                 options = data.get('options')
+                quoted = next((quote for c in chunks if (quote := source_quote(data.get('evidence'),c['text'])) is not None), None)
                 if not isinstance(prompt, str) or not prompt.strip():
                     continue
                 normalized = ' '.join(prompt.split())
@@ -145,8 +149,9 @@ class LearningOrchestrator:
                     data.get('correct_answer') not in options or
                     not isinstance(data.get('explanation'), str) or not data['explanation'].strip() or
                     not isinstance(data.get('evidence'), str) or not data['evidence'].strip() or
-                    not any(data['evidence'] in c['text'] for c in chunks)):
+                    quoted is None):
                     continue
+                data = dict(data, evidence=quoted)
                 # Metadata and IDs belong to the session, not generated text.
                 candidates.append({**data, 'question_id': str(uuid4()), 'subject': record.curriculum.subject,
                     'skill_name': skill.name, 'difficulty': difficulty, 'question_type': 'MCQ'})
@@ -179,6 +184,16 @@ class LearningOrchestrator:
             last_component = 'verification'
         if len(accepted) < 5:
             raise OrchestrationError(last_component, 'BATCH_UNAVAILABLE', 'Could not prepare five approved questions within the attempt limit')
+        if self.shuffle_options:
+            # Persist the shuffled order once so refreshes and grading use the same letters.
+            rng = SystemRandom()
+            positions = [0, 1, 2, 3, rng.randrange(4)]
+            rng.shuffle(positions)
+            for question, position in zip(accepted[:5], positions):
+                distractors = [option for option in question.options if option != question.correct_answer]
+                rng.shuffle(distractors)
+                distractors.insert(position, question.correct_answer)
+                question.options = distractors
         record.pending = StoredBatch(batch_id=str(uuid4()), skill_id=skill.id, objective_id=objective.id,
                                      difficulty=difficulty, context=chunks, questions=accepted[:5])
         if not self._save(version, record):
@@ -221,7 +236,7 @@ class LearningOrchestrator:
                 raise OrchestrationError('assessment', 'GRADING_FAILED', 'Answers could not be graded') from None
             record.progress = progress
             record.pending = None
-            record.completed[batch_id] = CompletedBatch(answers=answers, result=result)
+            record.completed[batch_id] = CompletedBatch(batch=self._batch_view(batch), answers=answers, result=result)
             if self._save(version, record):
                 # Only the winning grader calls the tutor. Fallback explanations are already durable.
                 if self.tutor is not None:

@@ -74,6 +74,7 @@ class StoredBatch(Model):
 
 
 class CompletedBatch(Model):
+    batch: LearnerBatch | None = None
     answers: dict[str, str]
     result: SubmissionResult
 
@@ -116,3 +117,21 @@ class Assessment(Protocol):
 
 class Tutor(Protocol):
     def feedback(self, *, batch: dict, result: dict) -> str: ...
+
+
+class WorkflowReply(Model):
+    kind: Literal['started','quiz','result','explanation','progress','pending']
+    markdown: str
+    session_id: str
+    conversation_id: str
+    request_id: str
+    batch: LearnerBatch | None = None
+    result: SubmissionResult | None = None
+
+
+class StreamEvent(Model):
+    type: Literal['status','delta','complete','error']
+    text: str | None = None
+    stage: str | None = None
+    reply: WorkflowReply | None = None
+    error_code: str | None = None

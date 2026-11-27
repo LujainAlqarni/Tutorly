@@ -145,7 +145,7 @@ class SharedDatabaseStore:
                                      (skill, batch['difficulty'], question['question'])).fetchone()
             if old:
                 if (old['question_type'] != 'MCQ' or old['correct_answer'] != question['correct_answer'] or
-                    old['explanation'] != question['explanation'] or json.loads(old['options']) != question['options'] or
+                    old['explanation'] != question['explanation'] or sorted(json.loads(old['options'])) != sorted(question['options']) or
                     old['evidence'] != question['evidence']):
                     raise ValueError('canonical question content mismatch')
                 canonical = old['question_id']

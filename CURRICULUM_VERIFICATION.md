@@ -73,7 +73,7 @@ The question format remains `question`, `options` (list of answer texts), `corre
 
 Pass stable IDs with each question when integrating assessment. Missing IDs receive batch-local `q_001`, etc.; these are not cross-session IDs. Explicit blank/null IDs are rejected. Duplicate IDs and duplicate prompts are rejected. These agents do not store or expose learner-facing questions: the future orchestrator/frontend must withhold answers, explanations and evidence until submission.
 
-`context` preferably contains original RAG chunks with text/source/optional locator. A plain string is supported for compatibility and uses the source label `provided_context`. Evidence must match an exact contiguous quotation in one chunk's text, never a source label or concatenation across chunks. Case, punctuation and code operators are preserved. The result includes matching source references. Limits: 1..50 questions, 1..100 context chunks, 30,000 text characters total; no silent truncation.
+`context` preferably contains original RAG chunks with text/source/optional locator. A plain string is supported for compatibility and uses the source label `provided_context`. Evidence must match a contiguous quotation in one chunk's text, never a source label or concatenation across chunks. Formatting whitespace may differ; matching replaces it with the exact source quotation. Case, punctuation and code operators are preserved. The result includes matching source references. Limits: 1..50 questions, 1..100 context chunks, 30,000 text characters total; no silent truncation.
 
 Each question gets a decision in original order:
 

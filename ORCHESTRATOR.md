@@ -2,6 +2,11 @@
 
 The orchestrator connects saved curricula, retrieval, question generation, independent verification, deterministic assessment/adaptation, and optional tutor feedback. It coordinates explicit Python steps; it is not an LLM supervisor. Public entry point: `orchestration.LearningOrchestrator`.
 
+For the complete local learner interface, automatic bounded subject preparation,
+Markdown quizzes/results, transcripts and streaming, use `build_workflow` as
+described in [LOCAL_WORKFLOW.md](LOCAL_WORKFLOW.md). The low-level core interfaces
+below remain available for teammate adapters and explicit curriculum snapshots.
+
 ## Run and test
 
 Install `requirements-agents.txt` into `.venv` (Pydantic v2, requests, dotenv). These dependencies are enough for the offline demo and source-fixture live smoke. The production RAG adapter additionally requires `requirements.txt`, embedding models, and indexes built using the existing RAG indexing command.

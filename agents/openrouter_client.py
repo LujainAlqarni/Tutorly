@@ -97,3 +97,73 @@ class OpenRouterClient:
             except Exception:
                 raise OpenRouterError('OpenRouter request or structured response failed') from None
         raise OpenRouterError('OpenRouter request failed')
+
+    def stream_text(self, *, system: str, user: str):
+        """Yield actual content deltas from OpenRouter SSE, never reasoning deltas.
+
+        A partial stream is not retried or accepted as a completed response.
+        Closing the iterator closes the HTTP response.
+        """
+        import json
+        if not self.model or not self.api_key:
+            raise OpenRouterError('OpenRouter model and API key must be configured')
+        body = {'model': self.model, 'messages': [{'role':'system','content':system},
+                {'role':'user','content':user}], 'stream':True, 'stream_options':{'include_usage':True},
+                'max_tokens':8192}
+        if self.reasoning:
+            body['reasoning'] = {'effort':self.reasoning}
+        response = None
+        stopped, done, usage, characters = False, False, {}, 0
+        try:
+            response = self.transport(self.base_url+'/chat/completions',
+                headers={'Authorization':f'Bearer {self.api_key}','Content-Type':'application/json'},
+                json=body, timeout=self.timeout, stream=True)
+            response.raise_for_status()
+            response.encoding = 'utf-8'
+            for line in response.iter_lines(decode_unicode=True):
+                if isinstance(line, bytes):
+                    line = line.decode('utf-8')
+                if not line or line.startswith(':'):
+                    continue
+                if not line.startswith('data:'):
+                    continue
+                data = line[5:].strip()
+                if data == '[DONE]':
+                    done = True
+                    break
+                payload = json.loads(data)
+                if payload.get('error'):
+                    raise ValueError('stream error')
+                if isinstance(payload.get('usage'), dict):
+                    usage = payload['usage']
+                for choice in payload.get('choices', []):
+                    reason = choice.get('finish_reason')
+                    if reason is not None:
+                        if reason != 'stop':
+                            raise ValueError('incomplete stream')
+                    delta = choice.get('delta') or {}
+                    if delta.get('refusal'):
+                        raise ValueError('refused stream')
+                    text = delta.get('content')
+                    if text:
+                        if not isinstance(text, str) or stopped:
+                            raise ValueError('invalid content delta')
+                        characters += len(text)
+                        if characters > 30000:
+                            raise ValueError('stream exceeds content bound')
+                        yield text
+                    if reason == 'stop':
+                        stopped = True
+            if not done or not stopped or not characters:
+                raise ValueError('truncated stream')
+            if self.usage_observer is not None:
+                try:
+                    self.usage_observer({'input_tokens':usage.get('prompt_tokens'),
+                        'output_tokens':usage.get('completion_tokens'),'cost':usage.get('cost'),'request_attempts':1})
+                except Exception:
+                    pass
+        except Exception:
+            raise OpenRouterError('OpenRouter streaming response failed') from None
+        finally:
+            if response is not None:
+                response.close()

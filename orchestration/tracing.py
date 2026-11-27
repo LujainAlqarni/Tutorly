@@ -25,7 +25,7 @@ class ExecutionHistory:
             state['id'] = self.repository.start_run(component=component, operation=operation,
                 session_id=state['session_id'], batch_id=state['batch_id'],
                 parent_run_id=parent['id'] if parent else None,
-                model=self.model if component in ('question_generation', 'verification', 'tutor') else None,
+                model=self.model if component in ('question_generation', 'verification', 'tutor', 'curriculum') else None,
                 metadata=state['metadata'])
         except Exception:
             pass  # History availability cannot turn a valid grade into a failed submission.

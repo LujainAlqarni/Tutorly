@@ -134,6 +134,20 @@ class SharedDatabaseTests(unittest.TestCase):
         self.assertEqual(len(self.rows('SELECT * FROM questions')),5)
         self.assertEqual(len(self.rows('SELECT * FROM orchestration_question_map')),5)
 
+    def test_option_order_is_session_specific_when_reusing_question(self):
+        first=self.orch.generate_batch(self.sid)
+        writer=Writer()
+        original=writer.generate
+        writer.generate=lambda **kwargs:[dict(q,options=list(reversed(q['options']))) for q in original(**kwargs)]
+        other=self.make(writer=writer)
+        sid=other.start_session('Other','python',curriculum=curriculum()).session_id
+        second=other.generate_batch(sid)
+        self.assertEqual(len(self.rows('SELECT * FROM questions')),5)
+        self.assertEqual(first.questions[0].options['A'],second.questions[0].options['D'])
+        result=other.submit_batch(sid,second.batch_id,{q.question_id:'D' for q in second.questions})
+        self.assertEqual(result.correct,5)
+        self.assertEqual([row[0] for row in self.rows('SELECT student_answer FROM attempts')],['data']*5)
+
     def test_compare_and_swap_loser_no_side_effects(self):
         version,data = self.store.read(self.sid)
         self.assertFalse(self.store.cas(self.sid,version+1,data))

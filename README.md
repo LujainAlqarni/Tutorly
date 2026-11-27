@@ -8,6 +8,11 @@ independent verification, and the restored assessment/adaptation implementation.
 See [Orchestrator setup and integration](ORCHESTRATOR.md) for public interfaces,
 teammate adapters, SQLite persistence, tests and demos. The frontend remains future work; the Tutor Agent is integrated on staging.
 
+The local `LearningWorkflow` now prepares subjects, returns Markdown quizzes,
+accepts learner answers, grades them, saves transcripts and streams explanations
+through OpenRouter. It exposes typed Python events without HTTP routes or frontend
+connections. See [local workflow, streaming and inspected examples](LOCAL_WORKFLOW.md).
+
 The shared schema also includes conversations/messages and agent/tool execution
 history. Default orchestration records stage runs and available OpenRouter usage;
 chat/tool storage interfaces are ready for future agents. See
@@ -261,8 +266,8 @@ and requires an independent OpenRouter semantic review before approval. Results
 include per-question approval/rejection/error decisions, reasons and matching
 source references. Provider failures and malformed reviews cannot approve questions.
 
-MCQ and True/False are supported. This module does not yet connect the writer to
-assessment automatically; the orchestrator is a later phase. See
+MCQ and True/False verification are supported. The orchestrator connects approved
+five-question MCQ batches to assessment. See
 [Curriculum and verification integration](CURRICULUM_VERIFICATION.md) for contracts,
 limitations, offline regression tests and the opt-in live acceptance check.
 

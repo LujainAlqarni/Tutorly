@@ -20,6 +20,11 @@ class OpenRouterWriter:
                 'difficulty': difficulty, 'question_type': 'MCQ', 'num_questions': 5,
                 'question_language': 'English', 'context': context}
         prompt = build_user_prompt(data) + '\nAvoid repeating these previous questions: ' + json.dumps(excluded_prompts)
+        prompt += ('\nLearners see ONLY each question and its options, never this source context. '
+                   'Every question must be self-contained. Include all code, variable definitions, '
+                   'input data and examples needed to determine its answer inside the question. '
+                   'Never ask about "the example", "the context" or an undefined variable from the source. '
+                   'Options must be independent of their order; do not refer to option letters or positions.')
         batch = self.client.complete(system=SYSTEM_PROMPT, user=prompt, schema=QuestionBatch)
         validate_questions(batch, data)
         return [q.model_dump() for q in batch.questions]
