@@ -1,13 +1,10 @@
-# Restored assessment implementation
+# Assessment compatibility imports
 
-`assessment.py` is restored unchanged from
-`origin/part5-assessment-adaptation`, commit `e0ff790`, path
-`part5_assessment_adaptation/assessment.py`. Its original tests are restored under
-`tests/` with only their import adjusted to the new package location.
+The canonical updated implementation is in `part5_assessment_adaptation/`, merged
+from branch head `5c12a41`. `assessment/assessment.py` re-exports its public classes
+and functions for existing orchestrator callers. There is one grading implementation.
 
-The orchestrator adapter converts approved question option lists into A-D options,
-then calls these original deterministic grading and adaptation functions. Accuracy
-is 0..1; batches contain exactly five MCQs of one skill and current difficulty.
-Difficulty uses trailing batch-end streaks. Skill selection gives first exposure,
-then revisits the lowest observed accuracy. Prerequisites require exposure, not a
-newly invented mastery threshold.
+The adapter uses the updated state serializer and pipeline-question converter.
+All original difficulty/skill policies remain intact. The separate tests under
+`assessment/tests/` verify legacy import compatibility; canonical Part 5 regression
+and integration tests live under `part5_assessment_adaptation/tests/`.

@@ -6,8 +6,7 @@ A persistent learning-session orchestrator is implemented under `orchestration/`
 It connects saved curricula, existing RAG retrieval, OpenRouter question generation,
 independent verification, and the restored assessment/adaptation implementation.
 See [Orchestrator setup and integration](ORCHESTRATOR.md) for public interfaces,
-teammate adapters, SQLite persistence, tests and demos. Frontend and Tutor Agent
-implementation remain future work.
+teammate adapters, SQLite persistence, tests and demos. The frontend remains future work; the Tutor Agent is integrated on staging.
 
 The shared schema also includes conversations/messages and agent/tool execution
 history. Default orchestration records stage runs and available OpenRouter usage;
@@ -280,21 +279,13 @@ is claimed by this integrated MCQ policy.
 
 ### Phase 6 – Tutor Agent
 
-**Status: Planned**
+**Status: Implemented and integrated on staging**
 
-The Tutor Agent will provide personalized explanations and feedback based on student performance.
-
-**Expected responsibilities:**
-- Explain incorrect answers.
-- Clarify misunderstood concepts.
-- Provide examples and additional explanations.
-- Adapt explanations to the student's knowledge level.
-
-**Planned technologies:**
-- Python
-- LLM API
-- RAG System
-- Student performance data
+The Part 6 agent provides independent explanations of incorrect answers and
+rule-based performance summaries without changing grading. The staging factory
+uses the shared OpenRouter client and falls back to verified explanations on
+provider/output failures. See [Tutor Agent](agents/TUTOR_AGENT.md) and
+[staging integration](STAGING.md).
 
 ### Phase 7 – Adaptation and Learning Path
 
@@ -339,8 +330,7 @@ writing, independent verification and the restored assessment/adaptation policy.
 `database/shared_store.py` maintains atomic private session state alongside the
 team's students, skills, question bank, rounds, attempts and progress tables.
 It supports restart/replay, shared history loading, safe question reuse and
-concurrent compare-and-swap updates. Frontend, authenticated access and the actual
-Tutor Agent remain separate future work.
+concurrent compare-and-swap updates. Frontend, authenticated access remain separate future work.
 
 ### Phase 10 – Testing and Evaluation
 

@@ -1,15 +1,14 @@
 """Adapters preserve existing agents' interfaces and the Part 5 grading policy."""
 from copy import deepcopy
-from dataclasses import asdict
 import json
 
 from agents.contracts import VerificationResult
 from agents.curriculum_agent import CurriculumAgent
 from agents.openrouter_client import OpenRouterClient
 from agents.question_writer import SYSTEM_PROMPT, build_user_prompt, QuestionBatch, validate_questions
-from assessment.assessment import (Attempt, Difficulty, Question, StudentState,
-                                   choose_next_skill, complete_batch)
+from assessment.assessment import Difficulty, choose_next_skill, complete_batch
 from .contracts import AnswerFeedback, SubmissionResult
+from part5_assessment_adaptation.integration import state_from_dict, state_to_dict, question_from_pipeline
 
 
 class OpenRouterWriter:
@@ -53,9 +52,7 @@ class LocalChunksRetriever:
 
 
 def _state(progress):
-    return StudentState(
-        attempts=[Attempt(**dict(a, difficulty=Difficulty(a['difficulty']))) for a in progress['attempts']],
-        difficulty_by_skill={k: Difficulty(v) for k, v in progress['difficulty_by_skill'].items()})
+    return state_from_dict(progress)
 
 
 class ExistingAssessment:
@@ -68,13 +65,11 @@ class ExistingAssessment:
 
     def grade(self, progress, batch, answers, curriculum):
         state = _state(progress)
-        questions = [Question(
-            question_id=q.question_id, skill_id=batch.skill_id, difficulty=Difficulty(batch.difficulty),
-            prompt=q.question, options=dict(zip('ABCD', q.options)),
-            correct_option='ABCD'[q.options.index(q.correct_answer)],
-            source_passage=q.evidence, explanation=q.explanation, verified=True) for q in batch.questions]
+        questions = [question_from_pipeline(q.model_dump(),
+            {'question_id': q.question_id, 'status': 'approved'},
+            skill_id=batch.skill_id, difficulty=batch.difficulty) for q in batch.questions]
         decision = complete_batch(state, questions, [answers[q.question_id] for q in questions])
-        updated = json.loads(json.dumps(asdict(state)))
+        updated = state_to_dict(state)
         next_skill, next_difficulty = self.select(updated, curriculum)
         feedback = [AnswerFeedback(
             question_id=q.question_id, selected_option=answers[q.question_id], correct_option=q.correct_option,

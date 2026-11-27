@@ -100,7 +100,7 @@ class TeammateTutorAdapter:
 orch = build_orchestrator(tutor=TeammateTutorAdapter(my_tutor_agent))
 ```
 
-There is no implemented Tutor Agent yet; this is the seam for its eventual integration. Tutor adapters must return plain learner-facing text, not raw provider objects.
+On staging, the implemented TutorAgent is enabled by default using the shared OpenRouter client. Explicit tutor=None disables it; custom adapters can still be supplied. Tutor adapters must return plain learner-facing text, not raw provider objects.
 
 ## Policy, errors and verification limits
 
@@ -146,3 +146,5 @@ learning-session correctness. Conversations/messages and explicit tool-call
 lifecycle interfaces are documented in [database/HISTORY.md](database/HISTORY.md).
 They are separate from authoritative grading records; the Tutor Agent and chat
 frontend are still future integrations.
+
+See [STAGING.md](STAGING.md) for the combined Part 5/Part 6 integration and test commands.

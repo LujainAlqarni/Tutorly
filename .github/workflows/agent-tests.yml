@@ -24,4 +24,8 @@ jobs:
           tests.test_shared_database
           tests.test_history
           tests.test_history_regressions
-          assessment.tests.test_assessment -v
+          assessment.tests.test_assessment
+          part5_assessment_adaptation.tests.test_assessment
+          part5_assessment_adaptation.tests.test_integration
+          tests.test_tutor_agent
+          tests.test_staging_integration -v

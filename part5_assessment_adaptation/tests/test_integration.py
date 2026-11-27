@@ -8,14 +8,14 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from assessment import (Attempt, Difficulty, Question, StudentState, choose_next_skill,
+from part5_assessment_adaptation.assessment import (Attempt, Difficulty, Question, StudentState, choose_next_skill,
                         complete_batch, decide_difficulty, grade_question, performance_summary,
                         skill_accuracy)
-from integration import (get_progress, plan_next_batch, prepare_batch, question_from_pipeline,
+from part5_assessment_adaptation.integration import (get_progress, plan_next_batch, prepare_batch, question_from_pipeline,
                          skill_map_from_curriculum, state_from_dict, state_to_dict, submit_batch)
-from tutor_handoff import build_tutor_payload
-from fixtures import CURRICULUM, answers_for, curriculum, decision, skill, verified_batch, writer_question
-import teammate_contracts as tc
+from part5_assessment_adaptation.tutor_handoff import build_tutor_payload
+from part5_assessment_adaptation.tests.fixtures import CURRICULUM, answers_for, curriculum, decision, skill, verified_batch, writer_question
+from part5_assessment_adaptation.tests import teammate_contracts as tc
 
 
 def mcq(qid="q", skill_id="s", level=Difficulty.EASY):

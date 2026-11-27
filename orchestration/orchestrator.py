@@ -7,6 +7,7 @@ from agents.curriculum_agent import CurriculumAgent
 from agents.verifier import _context_chunks
 from assessment.assessment import skill_accuracy
 from .adapters import ExistingAssessment, _state
+from part5_assessment_adaptation.integration import question_from_pipeline
 from .contracts import (CompletedBatch, LearnerBatch, LearnerQuestion, SessionRecord,
                         SessionView, StoredBatch, StoredQuestion, SubmissionResult)
 
@@ -163,6 +164,10 @@ class LearningOrchestrator:
                 for candidate in candidates:
                     decision = decisions[candidate['question_id']]
                     if decision.status == 'approved':
+                        try:
+                            question_from_pipeline(candidate, decision.model_dump(), skill_id=skill.id, difficulty=difficulty)
+                        except ValueError:
+                            continue  # Part 5 rejects equivalent options before they reach a learner.
                         sources = [{'source': c['source'], 'locator': c['locator']} for c in chunks if candidate['evidence'] in c['text']]
                         accepted.append(StoredQuestion(**{k: candidate[k] for k in
                             ('question_id', 'question', 'options', 'correct_answer', 'explanation', 'evidence')}, sources=sources))

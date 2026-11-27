@@ -87,4 +87,4 @@ A malformed question does not block review of valid neighbors. Invalid outer bat
 
 The orchestrator will load a curriculum, select an objective using adaptation, retrieve context once, pass that same context to writer and verifier, and forward only approved questions to assessment. Keep original chunks alongside the flattened writer context so provenance can be verified. Both agents accept an injected `client` with `complete(system=..., user=..., schema=...)`, allowing isolated tests and future provider adapters. Pydantic results serialize with `.model_dump()` / `.model_dump_json()`.
 
-The subsequent session orchestrator is now implemented; see [ORCHESTRATOR.md](ORCHESTRATOR.md). UI and Tutor Agent remain future work. The existing assessment policy is restored through an adapter.
+The subsequent session orchestrator is now implemented; see [ORCHESTRATOR.md](ORCHESTRATOR.md). UI remains future work; staging integrates the Part 6 Tutor Agent. The existing assessment policy is restored through an adapter.

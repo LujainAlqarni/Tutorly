@@ -1,5 +1,5 @@
 import unittest
-from assessment import (Difficulty, Attempt, Question, StudentState, grade_question,
+from part5_assessment_adaptation.assessment import (Difficulty, Attempt, Question, StudentState, grade_question,
                         decide_difficulty, complete_batch, skill_accuracy, choose_next_skill)
 
 def attempts(values, skill="s"):

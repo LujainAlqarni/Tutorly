@@ -112,3 +112,7 @@ When merging:
    `state.attempts[-5:]` (Part 5's graded attempts) instead of comparing letters a second time,
    so there is only one grading path.
 3. Pass `agents.tutor_agent.TutorAgent()` as `tutor=` to `build_orchestrator`.
+
+## Combined staging checkout
+
+Run tests from the repository root with `python -m unittest part5_assessment_adaptation.tests.test_assessment part5_assessment_adaptation.tests.test_integration -v`. The `assessment` package is a compatibility import of this canonical implementation. See `STAGING.md` for the full combined suite.

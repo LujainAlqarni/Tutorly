@@ -9,14 +9,9 @@ from copy import deepcopy
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "part5_assessment_adaptation" / "tests"))  # shared fixtures
-
-from agents.tutor_agent import SYSTEM_PROMPT, TutorAgent, TutorFeedback  # noqa: E402
-from part5_assessment_adaptation.integration import submit_batch  # noqa: E402
-import fixtures  # noqa: E402
-import teammate_contracts as tc  # noqa: E402
+from agents.tutor_agent import SYSTEM_PROMPT, TutorAgent, TutorFeedback
+from part5_assessment_adaptation.integration import submit_batch
+from part5_assessment_adaptation.tests import fixtures, teammate_contracts as tc
 
 
 def graded(pattern="CWCCW"):
