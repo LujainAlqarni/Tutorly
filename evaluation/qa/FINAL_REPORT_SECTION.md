@@ -2,6 +2,10 @@
 
 This is a proposed replacement/addition for the report owner to review, not a direct edit of the team's report.
 
+The figures and test counts in this section describe the original QA pilot,
+before the outline-first curriculum optimization. Use a fresh regression run for
+current automated-test totals; the pilot metrics have not been rerun here.
+
 Tutorly was evaluated through automated regression testing, deterministic assessment checks, comparative retrieval evaluation, question-quality review, and a small conversational tutoring evaluation. The tests targeted the integrated Python components; they did not establish completed graphical frontend integration or educational effectiveness with real learners.
 
 ## Automated testing

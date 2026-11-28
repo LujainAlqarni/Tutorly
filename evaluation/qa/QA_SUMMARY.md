@@ -1,5 +1,18 @@
 # Tutorly - Testing and Evaluation
 
+**Historical pilot snapshot:** the measurements and test counts below predate
+the outline-first curriculum update (`f5965ec`). They are retained as the QA
+author's original evidence, not current staging test totals. Integration reruns
+the current CI selection and the 12 QA tests; it does not rerun billable/model
+benchmarks or independently validate the pilot's semantic labels.
+
+**Integration verification (28 Nov 2026):** the current CI module selection,
+including the 12 QA tests, passed all 339 tests in the project's Python 3.12
+environment. A separate offline evaluator rerun passed 96/96 adaptation cases
+and 16/16 grading cases; these cases are already exercised within the unit tests
+and are not additional unittest totals. The source audit reproduced the URL and
+identical-PDF findings below. Original JSON/CSV results and charts were preserved.
+
 ## 1. Automated Testing
 
 - Existing regression suite: 298/298 passed.

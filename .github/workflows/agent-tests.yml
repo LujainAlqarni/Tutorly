@@ -33,4 +33,5 @@ jobs:
           tests.test_curriculum_batches tests.test_curriculum_outline tests.test_prepared_workflow
           tests.test_prepared_rag
           tests.test_context_memory tests.test_context_manager
-          tests.test_memory_worker tests.test_context_integration tests.test_progress -v
+          tests.test_memory_worker tests.test_context_integration tests.test_progress
+          tests.test_qa_evaluation -v

@@ -1,6 +1,9 @@
 # QA reproducibility runbook
 
-This runbook supplements the original README; its historical statements about pending evaluations are superseded by QA_SUMMARY.md and the saved local results. Run commands from the repository root. Existing team implementation and requirements are unchanged.
+Run commands from the repository root. `QA_SUMMARY.md`, saved results and charts
+describe the historical pilot before the outline-first curriculum update. Current
+CI includes the 12 QA tests as well as the existing agent/workflow suites.
+Optional benchmark dependencies remain separate from application requirements.
 
 ## Offline and retrieval
 
