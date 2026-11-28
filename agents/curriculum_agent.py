@@ -7,7 +7,7 @@ import tempfile
 import heapq
 
 from .contracts import Curriculum, SourceRef
-from .openrouter_client import OpenRouterClient
+from .model_client import build_model_client
 
 
 class CurriculumError(ValueError):
@@ -20,7 +20,7 @@ def slug(text):
 
 class CurriculumAgent:
     def __init__(self, client=None):
-        self.client = client if client is not None else OpenRouterClient()
+        self.client = client if client is not None else build_model_client()
 
     def build(self, *, subject, chunks, curriculum_id=None, version=1):
         if not isinstance(subject, str) or not subject.strip():

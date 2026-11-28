@@ -43,7 +43,7 @@ result = orch.submit_batch(session.session_id, batch.batch_id, answers)
 view = orch.get_session(session.session_id)
 ```
 
-Default composition uses `RAGRetriever` (lazy existing `rag.final_pipeline.retrieve`), `OpenRouterWriter` (existing writer prompt/schema/validation), `OpenRouterVerifier` (your verification agent), `ExistingAssessment` (restored Part 5 implementation), and `SharedDatabaseStore`. It reads the existing OpenRouter model/key/reasoning environment configuration; there is no model fallback. The Gemini `QuestionWriter` remains available unchanged in behavior; Gemini SDK imports are now lazy, so OpenRouter-only usage does not require installing that SDK.
+Default composition uses `RAGRetriever` (lazy existing `rag.final_pipeline.retrieve`), `OpenRouterWriter` (existing writer prompt/schema/validation), `OpenRouterVerifier` (verification agent), `ExistingAssessment` (Part 5 implementation), and `SharedDatabaseStore`. The writer/verifier class names are retained for compatibility, but their default clients now use **Gemini when `GEMINI_API_KEY` is nonblank, otherwise OpenRouter**. The standalone question writer follows the same selection. See [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md) for settings, streaming and restart requirements. Request failures do not switch providers.
 
 No automatic curriculum generation occurs on session start: the orchestrator validates and snapshots the supplied curriculum. Later changes to the caller's object or curriculum file cannot rewrite an active session's skill map. The snapshot preserves curriculum version, skill IDs and objective IDs.
 
@@ -109,7 +109,7 @@ class TeammateTutorAdapter:
 orch = build_orchestrator(tutor=TeammateTutorAdapter(my_tutor_agent))
 ```
 
-On staging, the implemented TutorAgent is enabled by default using the shared OpenRouter client. Explicit tutor=None disables it; custom adapters can still be supplied. Tutor adapters must return plain learner-facing text, not raw provider objects.
+On staging, the implemented TutorAgent is enabled by default using the shared selected model client. Explicit tutor=None disables it; custom adapters can still be supplied. Tutor adapters must return plain learner-facing text, not raw provider objects.
 
 ## Policy, errors and verification limits
 

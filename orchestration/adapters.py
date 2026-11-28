@@ -4,7 +4,7 @@ import json
 
 from agents.contracts import VerificationResult
 from agents.curriculum_agent import CurriculumAgent
-from agents.openrouter_client import OpenRouterClient
+from agents.model_client import build_model_client
 from agents.question_writer import SYSTEM_PROMPT, build_user_prompt, QuestionBatch, validate_questions
 from assessment.assessment import Difficulty, choose_next_skill, complete_batch
 from .contracts import AnswerFeedback, SubmissionResult
@@ -13,7 +13,7 @@ from part5_assessment_adaptation.integration import state_from_dict, state_to_di
 
 class OpenRouterWriter:
     def __init__(self, client=None):
-        self.client = client if client is not None else OpenRouterClient()
+        self.client = client if client is not None else build_model_client()
 
     def generate(self, *, subject, skill, objective, difficulty, context, excluded_prompts):
         data = {'subject': subject, 'skill_name': skill, 'learning_objective': objective,
@@ -33,7 +33,7 @@ class OpenRouterWriter:
 class OpenRouterVerifier:
     def __init__(self, client=None):
         from agents.verifier import VerificationAgent
-        self.agent = VerificationAgent(client if client is not None else OpenRouterClient())
+        self.agent = VerificationAgent(client if client is not None else build_model_client())
 
     def verify(self, questions, *, context, subject, skill, objective, difficulty):
         return self.agent.verify(questions, context=context, subject=subject, skill_name=skill,

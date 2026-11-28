@@ -1,6 +1,6 @@
 # Curriculum and verification agents
 
-Implemented independently of the future orchestrator. The existing RAG, Gemini question writer, assessment branch, and tutor are unchanged. New entry points live under `agents/` and share Pydantic contracts in `agents/contracts.py`.
+Implemented agents live under `agents/` and share Pydantic contracts in `agents/contracts.py`. Default clients use the shared provider selection described in [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md): Gemini when its key is nonblank, otherwise OpenRouter.
 
 ## Setup and tests
 
@@ -12,7 +12,7 @@ python3 -m venv .venv
 .venv/bin/python -m unittest tests.test_curriculum_validation_agents tests.test_agents_regressions -v
 ```
 
-Configure a git-ignored `.env` using `.env.example`. `OPENROUTER_MODEL=openai/gpt-6-luna` and `OPENROUTER_REASONING_EFFORT=high` are the selected runtime settings. Supply your own `OPENROUTER_API_KEY`. `OPENROUTER_BASE_URL` defaults to `https://openrouter.ai/api/v1`; `OPENROUTER_TIMEOUT` defaults to 45 seconds per attempt. The client retries transient HTTP/connection failures at most twice by default, never switches models, and requires structured-output support. Auth, malformed JSON, incomplete output and refusal failures are not retried. Errors exclude provider payloads and secrets.
+Configure a git-ignored `.env` using `.env.example`. `OPENROUTER_MODEL=openai/gpt-6-luna` and `OPENROUTER_REASONING_EFFORT=high` are the selected runtime settings. Supply `OPENROUTER_API_KEY` when using OpenRouter, or `GEMINI_API_KEY` and `GEMINI_MODEL` to use Gemini instead. A configured Gemini key takes priority over OpenRouter. `OPENROUTER_BASE_URL` defaults to `https://openrouter.ai/api/v1`; `OPENROUTER_TIMEOUT` defaults to 45 seconds per attempt. The client retries transient HTTP/connection failures at most twice by default, never switches models, and requires structured-output support. Auth, malformed JSON, incomplete output and refusal failures are not retried. Errors exclude provider payloads and secrets.
 
 Live, billable acceptance check (explicit opt-in; not run by unittest discovery):
 

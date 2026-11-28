@@ -13,10 +13,6 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").lower()
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
-
 DEFAULT_NUM_QUESTIONS = 5
 
 
@@ -273,52 +269,21 @@ class LLMProvider(ABC):
 # =====================================================
 
 
-class GeminiProvider(LLMProvider):
+class ConfiguredProvider(LLMProvider):
+    """Bridge the standalone writer to the same provider used by the workflow."""
 
     def __init__(self):
-
-        if not GEMINI_API_KEY:
-            raise ValueError(
-                "GEMINI_API_KEY is missing. " "Please add it to your .env file."
-            )
-
-        from google import genai
-        from google.genai import types
-        self._types = types
-        self.client = genai.Client(api_key=GEMINI_API_KEY)
-
-        self.model = GEMINI_MODEL
+        from .model_client import build_model_client
+        self.client = build_model_client()
+        self.model = self.client.model
 
     def generate(self, system_prompt: str, user_prompt: str, output_schema) -> str:
-
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=user_prompt,
-            config=self._types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                response_mime_type="application/json",
-                response_schema=output_schema,
-                temperature=0.3,
-            ),
-        )
-
-        if not response.text:
-            raise RuntimeError("Gemini returned an empty response.")
-
-        return response.text
-
-
-# =====================================================
-# 8. PROVIDER FACTORY
-# =====================================================
+        return self.client.complete(system=system_prompt, user=user_prompt,
+                                    schema=output_schema).model_dump_json()
 
 
 def get_provider() -> LLMProvider:
-
-    if LLM_PROVIDER == "gemini":
-        return GeminiProvider()
-
-    raise ValueError(f"Unsupported LLM provider: {LLM_PROVIDER}")
+    return ConfiguredProvider()
 
 
 # =====================================================

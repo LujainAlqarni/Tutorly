@@ -1,3 +1,5 @@
+Runtime provider configuration: [Gemini-first selection, OpenRouter fallback, and streaming](MODEL_PROVIDERS.md). All default agents and the standalone question writer use this shared selection.
+
 # Tutorly – Adaptive AI Learning Agent
 
 Persistent chat context, summary-worker setup, memory tables and prompt budgets:

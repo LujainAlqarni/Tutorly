@@ -149,7 +149,7 @@ def main():
     import argparse
     import time
     from agents.memory_extractor import MemoryExtractor
-    from agents.openrouter_client import OpenRouterClient
+    from agents.model_client import build_model_client
     from database.connection import DB_PATH
     from database.history import HistoryRepository
     from .tracing import ExecutionHistory
@@ -158,7 +158,7 @@ def main():
     parser.add_argument('--watch',action='store_true',help='Run continuously; process-owned leases recover interrupted work')
     parser.add_argument('--max-jobs',type=int,default=10)
     args=parser.parse_args()
-    client=OpenRouterClient()
+    client=build_model_client()
     history=ExecutionHistory(HistoryRepository(args.database),model=client.model)
     client.usage_observer=history.record_usage
     worker=MemoryWorker(ContextRepository(args.database),MemoryExtractor(client),history=history)

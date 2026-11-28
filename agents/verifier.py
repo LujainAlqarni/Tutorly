@@ -3,7 +3,7 @@ from collections import Counter
 import json
 
 from .contracts import QuestionDecision, ReviewBatch, SourceRef, VerificationResult
-from .openrouter_client import OpenRouterClient
+from .model_client import build_model_client
 from .evidence import source_quote
 
 
@@ -45,7 +45,7 @@ def _context_chunks(context):
 
 class VerificationAgent:
     def __init__(self, client=None):
-        self.client = client if client is not None else OpenRouterClient()
+        self.client = client if client is not None else build_model_client()
 
     def verify(self, batch, *, context, subject=None, skill_name=None,
                learning_objective=None, question_type=None, difficulty=None):

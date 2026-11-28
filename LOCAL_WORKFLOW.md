@@ -6,6 +6,8 @@ No frontend, HTTP routes, server or deployment is introduced. The underlying
 `LearningWorkflow` composes it with subject preparation, transcripts, a grounded
 conversation tutor, Markdown output and transport-independent streaming events.
 
+See [model provider configuration](MODEL_PROVIDERS.md): Gemini takes priority when its key is configured; otherwise the workflow uses OpenRouter.
+
 ## Use directly from Python
 
 ```python
