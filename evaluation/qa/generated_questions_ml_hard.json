@@ -1,0 +1,65 @@
+{
+  "context": "We wish to fit a model that relates the response to the predictors, with the aim of accurately predicting the response for future observations (prediction) or better understanding the relationship between the response and the predictors (inference).\n\nIt is not possible to fit a linear regression model, since there is no response variable to predict.\n\nFor example, in a market segmentation study we might observe multiple characteristics (variables) for potential customers, such as zip code, family income, and shopping habits. We might believe that the customers fall into different groups, such as big spenders versus low spenders. If the information about each customer’s spending patterns were available, then a supervised analysis would be possible. However, this information is not available—that is, we do not know whether each potential customer is a big spender or not. In this setting, we can try to cluster the customers on the basis of the variables measured, in order to identify distinct groups of potential customers. Identifying such groups can be of interest because it might be that the groups differ with respect to some property of interest, such as spending habits.",
+  "questions": [
+    {
+      "question": "A market-segmentation team has customers’ zip codes, family incomes, and shopping habits, but no information about their spending patterns. A reviewer rejects every analysis because the response is missing. Which proposed action is still supported by the available data?",
+      "options": [
+        "Cluster customers using the measured variables to identify distinct groups.",
+        "Fit a linear regression model to predict each customer’s spending response.",
+        "Use supervised analysis to assign each customer a known spender category.",
+        "Conclude that the measured variables cannot be used to identify customer groups."
+      ],
+      "correct_answer": "Cluster customers using the measured variables to identify distinct groups.",
+      "explanation": "Without spending information, there is no response to predict with linear regression or known spender category for supervised analysis. Clustering the customers using measured variables is still possible.",
+      "evidence": "In this setting, we can try to cluster the customers on the basis of the variables measured, in order to identify distinct groups of potential customers."
+    },
+    {
+      "question": "A retailer now has each potential customer’s spending patterns as well as zip code, family income, and shopping habits. Its goal is to accurately predict the spending response for future observations. An analyst recommends clustering alone because the original market-segmentation problem had no spending labels. Which evaluation is best?",
+      "options": [
+        "The current data make supervised analysis possible, which fits the stated prediction aim.",
+        "Clustering is required because customer characteristics cannot be related to a response.",
+        "Supervised analysis remains impossible because spending patterns can only be used to identify groups.",
+        "The team should avoid modeling because prediction is not an aim of fitting a model."
+      ],
+      "correct_answer": "The current data make supervised analysis possible, which fits the stated prediction aim.",
+      "explanation": "The scenario now includes spending-pattern information, so supervised analysis is possible. Accurately predicting future responses is one stated aim of fitting a model that relates responses to predictors.",
+      "evidence": "If the information about each customer’s spending patterns were available, then a supervised analysis would be possible."
+    },
+    {
+      "question": "A team has only customer characteristics and no information about which customers are big or low spenders. It clusters the customers using the measured characteristics, then labels one resulting group “big spenders” and the other “low spenders.” What is the key limitation of that conclusion?",
+      "options": [
+        "The clusters identify groups, but the missing spending information means the team does not know which customers are big spenders.",
+        "The clusters prove the groups have different spending habits because they were formed from customer characteristics.",
+        "The team can validate the spender labels by fitting linear regression without a response variable.",
+        "The team cannot identify any groups unless it first knows which customers are big spenders."
+      ],
+      "correct_answer": "The clusters identify groups, but the missing spending information means the team does not know which customers are big spenders.",
+      "explanation": "Clustering can identify groups from measured variables, but without spending-pattern information the team does not know whether a particular customer is a big spender or not.",
+      "evidence": "However, this information is not available—that is, we do not know whether each potential customer is a big spender or not. In this setting, we can try to cluster the customers on the basis of the variables measured, in order to identify distinct groups of potential customers."
+    },
+    {
+      "question": "Two teams have data containing both a response and its predictors. One team wants to predict the response for future observations; the other wants to better understand how the response relates to the predictors. A reviewer accepts the first goal but rejects the second, arguing that fitting a model is only useful for prediction. Which assessment is supported?",
+      "options": [
+        "Both goals are valid aims for fitting a model that relates the response to the predictors.",
+        "Only understanding the relationship is a valid aim; future prediction is not.",
+        "Neither goal is valid unless the teams first cluster the observations.",
+        "Only prediction is a valid aim because inference requires that no response be available."
+      ],
+      "correct_answer": "Both goals are valid aims for fitting a model that relates the response to the predictors.",
+      "explanation": "The stated purposes of fitting a model relating responses to predictors include both accurately predicting future responses and better understanding the response-predictor relationship.",
+      "evidence": "We wish to fit a model that relates the response to the predictors, with the aim of accurately predicting the response for future observations (prediction) or better understanding the relationship between the response and the predictors (inference)."
+    },
+    {
+      "question": "A market-segmentation team clusters potential customers using measured characteristics, but spending-pattern information is unavailable. The team argues that finding separate clusters establishes that the groups differ in spending habits. Which evaluation is most justified?",
+      "options": [
+        "The clusters may be useful because the groups might differ in spending habits, but the clustering does not establish that they do.",
+        "The clusters establish different spending habits because any distinct groups must differ on the property of interest.",
+        "The clusters show that spending habits were available as the response, so supervised analysis was performed.",
+        "The clusters cannot be of interest unless spending habits are already known for every customer."
+      ],
+      "correct_answer": "The clusters may be useful because the groups might differ in spending habits, but the clustering does not establish that they do.",
+      "explanation": "The stated value of identifying groups is that they might differ with respect to a property of interest, such as spending habits. That possibility is not a confirmation that they do differ.",
+      "evidence": "Identifying such groups can be of interest because it might be that the groups differ with respect to some property of interest, such as spending habits."
+    }
+  ]
+}

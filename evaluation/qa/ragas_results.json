@@ -1,0 +1,31 @@
+{
+  "judge_model": "openai/gpt-4o-mini",
+  "embedding_model": "openai/text-embedding-3-small",
+  "results": [
+    {
+      "id": "PY03",
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.2987203376754892
+    },
+    {
+      "id": "PY04",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7976954404153626
+    },
+    {
+      "id": "ML02",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6806019500532615
+    },
+    {
+      "id": "ML05",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9141465740835054
+    }
+  ],
+  "summary": {
+    "samples": 4,
+    "mean_faithfulness": 0.9375,
+    "mean_answer_relevancy": 0.6727910755569046
+  }
+}

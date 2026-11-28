@@ -1,0 +1,65 @@
+{
+  "context": "Python is a high-level, interpreted programming language.\n\nVariables are used to store data values. Python does not require\nexplicit variable declarations.\n\nPython supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.\n\nA function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.\n\nA list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.\n\nA dictionary stores data in key-value pairs.",
+  "questions": [
+    {
+      "question": "An application needs a collection whose elements stay in order and that can be modified after it is created. A developer proposes a tuple because it is ordered. Which evaluation best identifies the issue and the suitable collection?",
+      "options": [
+        "The tuple is suitable because being ordered also makes it mutable.",
+        "A list is suitable because it is ordered and mutable; a tuple is immutable.",
+        "A dictionary is suitable because it stores key-value pairs.",
+        "A function is suitable because it is a reusable block of code."
+      ],
+      "correct_answer": "A list is suitable because it is ordered and mutable; a tuple is immutable.",
+      "explanation": "The requirement includes both order and mutability. A list has both properties, while a tuple is immutable and therefore does not meet the modification requirement.",
+      "evidence": "A list is an ordered and mutable collection of elements."
+    },
+    {
+      "question": "A settings structure must associate each setting label with its value. A developer proposes a list because lists are ordered and mutable. Which alternative is most directly supported by the stated requirement?",
+      "options": [
+        "Use a tuple, which is ordered but immutable.",
+        "Use a dictionary, which stores data in key-value pairs.",
+        "Use a function, which is a reusable block of code.",
+        "Use a variable, which is used to store data values."
+      ],
+      "correct_answer": "Use a dictionary, which stores data in key-value pairs.",
+      "explanation": "The requirement is to associate labels with values as pairs, which directly matches the stated purpose of a dictionary.",
+      "evidence": "A dictionary stores data in key-value pairs."
+    },
+    {
+      "question": "A team has one specific task that must be reusable in several parts of a program. A developer represents the task with a list. Which revision best matches the task’s requirement?",
+      "options": [
+        "Define a function for the task using the def keyword.",
+        "Use a tuple because it is ordered but immutable.",
+        "Use a dictionary because it stores key-value pairs.",
+        "Use a variable because variables store data values."
+      ],
+      "correct_answer": "Define a function for the task using the def keyword.",
+      "explanation": "A function is described as reusable code for a specific task, and functions are defined using def. A list is described as a collection, not as a reusable task.",
+      "evidence": "A function is a reusable block of code that performs a specific task. Functions are defined using the def keyword."
+    },
+    {
+      "question": "During a code review, a developer claims that Python requires explicit declarations before variables can store values. Which correction is supported by Python’s stated fundamentals?",
+      "options": [
+        "Python uses variables to store data values but does not require explicit variable declarations.",
+        "Python requires a function to be declared before any variable can store a value.",
+        "Python requires values to be stored in dictionaries rather than variables.",
+        "Python requires variables to be declared as lists before storing data."
+      ],
+      "correct_answer": "Python uses variables to store data values but does not require explicit variable declarations.",
+      "explanation": "Variables store data values, and Python does not require explicit variable declarations. The other choices add requirements not supported by these fundamentals.",
+      "evidence": "Python does not require explicit variable declarations."
+    },
+    {
+      "question": "A workflow needs an ordered, mutable collection of entries, and each entry must associate labels with values. Which design best matches both requirements using the stated properties of Python’s built-in collections?",
+      "options": [
+        "A tuple of dictionaries, because a tuple is ordered and immutable.",
+        "A list of dictionaries, because a list is ordered and mutable and a dictionary stores key-value pairs.",
+        "A dictionary of tuples, because a tuple is ordered and immutable.",
+        "A function containing entries, because a function is a reusable block of code."
+      ],
+      "correct_answer": "A list of dictionaries, because a list is ordered and mutable and a dictionary stores key-value pairs.",
+      "explanation": "The list provides the required ordered, mutable collection, while each dictionary provides the required key-value pairing for an entry.",
+      "evidence": "A list is an ordered and mutable collection of elements. A tuple is ordered but immutable.\n\nA dictionary stores data in key-value pairs."
+    }
+  ]
+}

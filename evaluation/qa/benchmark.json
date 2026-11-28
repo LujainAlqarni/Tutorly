@@ -1,0 +1,22 @@
+{
+  "description": "Pilot source-unit relevance labels authored from local project material; not independently reviewed. Python units are paragraphs; ML units are PDF pages (1-based physical page). Labels are not exhaustive outside this corpus.",
+  "python_file": "data/sources/python/files/python_basics.txt",
+  "ml_file": "data/sources/machine_learning/files/AnIntroductiontoStatisticalLearning.pdf",
+  "ml_pages": [36, 37, 38, 39, 40, 41, 43, 46, 47, 48],
+  "queries": [
+    {"id":"PY01","subject":"python","query":"How do I keep a value in a named variable without declaring it?","relevant":["python:p2"]},
+    {"id":"PY02","subject":"python","query":"Which built-in types represent numbers and truth values?","relevant":["python:p3"]},
+    {"id":"PY03","subject":"python","query":"How can I define a reusable block of instructions?","relevant":["python:p4"]},
+    {"id":"PY04","subject":"python","query":"What is the difference between an editable list and an immutable tuple?","relevant":["python:p5"]},
+    {"id":"PY05","subject":"python","query":"How do I associate keys with values?","relevant":["python:p6"]},
+    {"id":"PY06","subject":"python","query":"Is Python a high-level interpreted language?","relevant":["python:p1"]},
+    {"id":"ML01","subject":"machine_learning","query":"What does supervised learning use as its target during training?","relevant":["ml:p37"]},
+    {"id":"ML02","subject":"machine_learning","query":"How can customers be grouped when their spending labels are unknown?","relevant":["ml:p38"]},
+    {"id":"ML03","subject":"machine_learning","query":"What is semi-supervised learning when responses are available for only some observations?","relevant":["ml:p39"]},
+    {"id":"ML04","subject":"machine_learning","query":"Why select a model based on error on unseen observations rather than the training error?","relevant":["ml:p41","ml:p43","ml:p48"]},
+    {"id":"ML05","subject":"machine_learning","query":"What does it mean when training MSE is low but test MSE is high?","relevant":["ml:p43"]},
+    {"id":"ML06","subject":"machine_learning","query":"How do bias and variance change as flexibility increases?","relevant":["ml:p46","ml:p47"]},
+    {"id":"ML07","subject":"machine_learning","query":"How is classification error calculated from misclassified examples?","relevant":["ml:p48"]},
+    {"id":"ML08","subject":"machine_learning","query":"Why might a more restrictive model be preferable for interpreting predictor relationships?","relevant":["ml:p36","ml:p37"]}
+  ]
+}

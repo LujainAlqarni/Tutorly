@@ -1,0 +1,59 @@
+{
+  "decisions": [
+    {
+      "question_id": "q_001",
+      "status": "approved",
+      "reasons": [],
+      "sources": [
+        {
+          "source": "provided_context",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "question_id": "q_002",
+      "status": "approved",
+      "reasons": [],
+      "sources": [
+        {
+          "source": "provided_context",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "question_id": "q_003",
+      "status": "approved",
+      "reasons": [],
+      "sources": [
+        {
+          "source": "provided_context",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "question_id": "q_004",
+      "status": "approved",
+      "reasons": [],
+      "sources": [
+        {
+          "source": "provided_context",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "question_id": "q_005",
+      "status": "approved",
+      "reasons": [],
+      "sources": [
+        {
+          "source": "provided_context",
+          "locator": null
+        }
+      ]
+    }
+  ]
+}

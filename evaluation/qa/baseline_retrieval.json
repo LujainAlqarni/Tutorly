@@ -1,0 +1,653 @@
+{
+  "profile": "baseline",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "reranking": false,
+  "chunk_size": 128,
+  "chunk_overlap": 25,
+  "k": 3,
+  "query_count": 14,
+  "scope": "Pilot source-unit relevance labels authored from local project material; not independently reviewed. Python units are paragraphs; ML units are PDF pages (1-based physical page). Labels are not exhaustive outside this corpus.",
+  "macro": {
+    "source_precision_at_k": 0.40476190476190477,
+    "source_recall_at_k": 0.9761904761904762,
+    "hit_at_k": 1,
+    "mrr_at_k": 0.9642857142857143
+  },
+  "mean_warm_query_ms": 8.11799692954602,
+  "by_subject": {
+    "python": {
+      "source_precision_at_k": 0.3333333333333333,
+      "source_recall_at_k": 1.0,
+      "hit_at_k": 1,
+      "mrr_at_k": 1.0
+    },
+    "machine_learning": {
+      "source_precision_at_k": 0.4583333333333333,
+      "source_recall_at_k": 0.9583333333333334,
+      "hit_at_k": 1,
+      "mrr_at_k": 0.9375
+    }
+  },
+  "queries": [
+    {
+      "id": "PY01",
+      "subject": "python",
+      "query": "How do I keep a value in a named variable without declaring it?",
+      "relevant": [
+        "python:p2"
+      ],
+      "retrieved": [
+        {
+          "text": "Variables are used to store data values. Python does not require\nexplicit variable declarations.",
+          "source": "python:p2",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.1734267473220825,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "A function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.",
+          "source": "python:p4",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.5457818508148193,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "A dictionary stores data in key-value pairs.",
+          "source": "python:p6",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.585435390472412,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 11.629917076788843,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY02",
+      "subject": "python",
+      "query": "Which built-in types represent numbers and truth values?",
+      "relevant": [
+        "python:p3"
+      ],
+      "retrieved": [
+        {
+          "text": "Python supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.",
+          "source": "python:p3",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 0.907589852809906,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "A dictionary stores data in key-value pairs.",
+          "source": "python:p6",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.4188191890716553,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "A list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.",
+          "source": "python:p5",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.4922912120819092,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 8.520208997651935,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY03",
+      "subject": "python",
+      "query": "How can I define a reusable block of instructions?",
+      "relevant": [
+        "python:p4"
+      ],
+      "retrieved": [
+        {
+          "text": "A function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.",
+          "source": "python:p4",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.3161412477493286,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Variables are used to store data values. Python does not require\nexplicit variable declarations.",
+          "source": "python:p2",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.5835670232772827,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Python is a high-level, interpreted programming language.",
+          "source": "python:p1",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.6957217454910278,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 8.362957974895835,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY04",
+      "subject": "python",
+      "query": "What is the difference between an editable list and an immutable tuple?",
+      "relevant": [
+        "python:p5"
+      ],
+      "retrieved": [
+        {
+          "text": "A list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.",
+          "source": "python:p5",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 0.677943766117096,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Python supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.",
+          "source": "python:p3",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.3396222591400146,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "A dictionary stores data in key-value pairs.",
+          "source": "python:p6",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.5693085193634033,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 7.454165956005454,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY05",
+      "subject": "python",
+      "query": "How do I associate keys with values?",
+      "relevant": [
+        "python:p6"
+      ],
+      "retrieved": [
+        {
+          "text": "A dictionary stores data in key-value pairs.",
+          "source": "python:p6",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.1246196031570435,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Python supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.",
+          "source": "python:p3",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.4441522359848022,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Variables are used to store data values. Python does not require\nexplicit variable declarations.",
+          "source": "python:p2",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.4772067070007324,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 7.211499963887036,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY06",
+      "subject": "python",
+      "query": "Is Python a high-level interpreted language?",
+      "relevant": [
+        "python:p1"
+      ],
+      "retrieved": [
+        {
+          "text": "Python is a high-level, interpreted programming language.",
+          "source": "python:p1",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 0.8732942342758179,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Python supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.",
+          "source": "python:p3",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.0769033432006836,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Variables are used to store data values. Python does not require\nexplicit variable declarations.",
+          "source": "python:p2",
+          "subject": "python",
+          "score": 0.0,
+          "dense_score": 1.1904804706573486,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 6.7432079231366515,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML01",
+      "subject": "machine_learning",
+      "query": "What does supervised learning use as its target during training?",
+      "relevant": [
+        "ml:p37"
+      ],
+      "retrieved": [
+        {
+          "text": "We will\ndiscuss this very important concept further in Section2.2and throughout\nthis book.\n2.1.4 Supervised Versus Unsupervised Learning\nMost statistical learning problems fall into one of two categories:supervisedsupervised\norunsupervised. The examples that we have discussed so far in this chap-unsupervisedter all fall into the supervised learning domain. For each observation of the\npredictor measurement(s)xi,i=1,...,nthere is an associated response\nmeasurementyi.",
+          "source": "ml:p37",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.9573861360549927,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "We wish to fit a model that relates the response to the\npredictors, with the aim of accurately predicting the response for future\nobservations (prediction) or better understanding the relationship between\nthe response and the predictors (inference). Many classical statistical learn-\ning methods such as linear regression andlogistic regression(Chapter4), aslogistic\nregressionwell as more modern approaches such as GAM, boosting, and support vec-\ntor machines, operate in the supervised learning domain.",
+          "source": "ml:p37",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 1.0046162605285645,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "We discuss clustering and\nother unsupervised learning approaches in Chapter12.\nMany problems fall naturally into the supervised or unsupervised learn-\ning paradigms. However, sometimes the question of whether an analysis\nshould be considered supervised or unsupervised is less clear-cut. For in-\nstance, suppose that we have a set ofnobservations. Formof the observa-\ntions, wherem<n, we have both predictor measurements and a response\nmeasurement.",
+          "source": "ml:p39",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 1.1583837270736694,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 10.009791003540158,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML02",
+      "subject": "machine_learning",
+      "query": "How can customers be grouped when their spending labels are unknown?",
+      "relevant": [
+        "ml:p38"
+      ],
+      "retrieved": [
+        {
+          "text": "In this setting, we can try to cluster\nthe customers on the basis of the variables measured, in order to identify\ndistinct groups of potential customers. Identifying such groups can be of\ninterest because it might be that the groups differ with respect to some\nproperty of interest, such as spending habits.\nFigure2.8provides a simple illustration of the clustering problem. We\nhave plotted150observations with measurements on two variables,X1\nandX2. Each observation corresponds to one of three distinct groups.",
+          "source": "ml:p38",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.7640083432197571,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "For example, in a market segmentation study we\nmight observe multiple characteristics (variables) for potential customers,\nsuch as zip code, family income, and shopping habits. We might believe\nthat the customers fall into different groups, such as big spenders versus\nlow spenders. If the information about each customer’s spending patterns\nwere available, then a supervised analysis would be possible. However, this\ninformation is not available—that is, we do not know whether each poten-\ntial customer is a big spender or not.",
+          "source": "ml:p38",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.8412289023399353,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Each observation corresponds to one of three distinct groups. For\nillustrative purposes, we have plotted the members of each group using\ndifferent colors and symbols. However, in practice the group memberships\nare unknown, and the goal is to determine the group to which each obser-\nvation belongs. In the left-hand panel of Figure2.8, this is a relatively easy\ntask because the groups are well-separated. By contrast, the right-hand\npanel illustrates a more challenging setting in which there is some overlap",
+          "source": "ml:p38",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 1.3072199821472168,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 8.410083944909275,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML03",
+      "subject": "machine_learning",
+      "query": "What is semi-supervised learning when responses are available for only some observations?",
+      "relevant": [
+        "ml:p39"
+      ],
+      "retrieved": [
+        {
+          "text": "We will\ndiscuss this very important concept further in Section2.2and throughout\nthis book.\n2.1.4 Supervised Versus Unsupervised Learning\nMost statistical learning problems fall into one of two categories:supervisedsupervised\norunsupervised. The examples that we have discussed so far in this chap-unsupervisedter all fall into the supervised learning domain. For each observation of the\npredictor measurement(s)xi,i=1,...,nthere is an associated response\nmeasurementyi.",
+          "source": "ml:p37",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.7642414569854736,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "We refer to this setting as\nasemi-supervised learningproblem. In this setting, we wish to use a sta-semi-\nsupervised\nlearning\ntistical learning method that can incorporate themobservations for which\nresponse measurements are available as well as then−mobservations for\nwhich they are not. Although this is an interesting topic, it is beyond the\nscope of this book.",
+          "source": "ml:p39",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.7872818112373352,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "For the remainingn−mobservations, we have predictor\nmeasurements but no response measurement. Such a scenario can arise if\nthe predictors can be measured relatively cheaply but the corresponding\nresponses are much more expensive to collect. We refer to this setting as\nasemi-supervised learningproblem.",
+          "source": "ml:p39",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.8621532917022705,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 8.240291033871472,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 0.5
+      }
+    },
+    {
+      "id": "ML04",
+      "subject": "machine_learning",
+      "query": "Why select a model based on error on unseen observations rather than the training error?",
+      "relevant": [
+        "ml:p41",
+        "ml:p43",
+        "ml:p48"
+      ],
+      "retrieved": [
+        {
+          "text": "But in general, we do not really care how well the method workstraining\nMSEon the training data. Rather,we are interested in the accuracy of the pre-\ndictions that we obtain when we apply our method to previously unseen\ntest data. Why is this what we care about? Suppose that we are interestedtest data\nin developing an algorithm to predict a stock’s price based on previous\nstock returns. We can train the method using stock returns from the past\n6 months.",
+          "source": "ml:p41",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.9692960381507874,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Suppose that we seek to estimatefon the basis of training obser-\nvations{(x1,y1),...,(xn,yn)}, where nowy1,...,ynare qualitative. The\nmost common approach for quantifying the accuracy of our estimateˆfis\nthe trainingerror rate, the proportion of mistakes that are made if we applyerror rate\nour estimateˆfto the training observations:\n1\nn\nn∑\ni=1\nI(yi̸=ˆyi).",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 1.0265421867370605,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Hence Equation2.8\ncomputes the fraction of incorrect classifications.\nEquation2.8is referred to as thetraining errorrate because it is com-training\nerrorputed based on the data that was used to train our classifier. As in the\nregression setting, we are most interested in the error rates that result from\napplying our classifier to test observations that were not used in training.",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 1.0504958629608154,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 7.073500077240169,
+      "metrics": {
+        "source_precision_at_k": 0.6666666666666666,
+        "source_recall_at_k": 0.6666666666666666,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML05",
+      "subject": "machine_learning",
+      "query": "What does it mean when training MSE is low but test MSE is high?",
+      "relevant": [
+        "ml:p43"
+      ],
+      "retrieved": [
+        {
+          "text": "(Of\ncourse, in generalfis unknown, so this will not be possible.) The test MSE\nis displayed using the red curve in the right-hand panel of Figure2.9. As\nwith the training MSE, the test MSE initially declines as the level of flex-\nibility increases. However, at some point the test MSE levels off and then\nstarts to increase again. Consequently, the orange and green curves both\nhave high test MSE.",
+          "source": "ml:p43",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.7459871768951416,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "When\nthis happens the test MSE increases. Note that we observed this pattern\nof decreasing test MSE followed by increasing test MSE in the right-hand\npanels of Figures2.9–2.11.\nThe three plots in Figure2.12illustrate Equation2.7for the examples in\nFigures2.9–2.11. In each case the blue solid curve represents the squared\nbias, for different levels of flexibility, while the orange curve corresponds to\nthe variance.",
+          "source": "ml:p46",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.8663823008537292,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "When we overfit\nthe training data, the test MSE will be very large because the supposed\npatterns that the method found in the training data simply don’t exist\nin the test data. Note that regardless of whether or not overfitting has\noccurred, we almost always expect the training MSE to be smaller than\nthe test MSE because most statistical learning methods either directly or\nindirectly seek to minimize the training MSE.",
+          "source": "ml:p43",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.8748995661735535,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 6.7928750067949295,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML06",
+      "subject": "machine_learning",
+      "query": "How do bias and variance change as flexibility increases?",
+      "relevant": [
+        "ml:p46",
+        "ml:p47"
+      ],
+      "retrieved": [
+        {
+          "text": "The relative rate of change of these\ntwo quantities determines whether the test MSE increases or decreases. As\nwe increase the flexibility of a class of methods, the bias tends to initially\ndecrease faster than the variance increases. Consequently, the expected\ntest MSE declines. However, at some point increasing flexibility has little\nimpact on the bias but starts to significantly increase the variance. When\nthis happens the test MSE increases.",
+          "source": "ml:p46",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.7469074726104736,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "and test MSE (red curve) for the three data sets in Figures2.9–2.11.\nThe vertical dotted line indicates the flexibility level corresponding to the smallest\ntest MSE.\nas flexibility increases. Consequently, the test MSE declines substantially\nbefore experiencing a small increase as model flexibility increases.\nThe relationship between bias, variance, and test set MSE given in Equa-\ntion2.7and displayed in Figure2.12is referred to as thebias-variance\ntrade-off.",
+          "source": "ml:p47",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.8687402606010437,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "The horizontal dashed line represents Var(ϵ), the irreducible\nerror. Finally, the red curve, corresponding to the test set MSE, is the sum\nof these three quantities. In all three cases, the variance increases and the\nbias decreases as the method’s flexibility increases. However, the flexibility\nlevel corresponding to the optimal test MSE differs considerably among the\nthree data sets, because the squared bias and variance change at different\nrates in each of the data sets.",
+          "source": "ml:p46",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.9188333749771118,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 7.00049998704344,
+      "metrics": {
+        "source_precision_at_k": 0.6666666666666666,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML07",
+      "subject": "machine_learning",
+      "query": "How is classification error calculated from misclassified examples?",
+      "relevant": [
+        "ml:p48"
+      ],
+      "retrieved": [
+        {
+          "text": "Hence Equation2.8\ncomputes the fraction of incorrect classifications.\nEquation2.8is referred to as thetraining errorrate because it is com-training\nerrorputed based on the data that was used to train our classifier. As in the\nregression setting, we are most interested in the error rates that result from\napplying our classifier to test observations that were not used in training.",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.6837993860244751,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "(2.8)\nHereˆyiis the predicted class label for theith observation usingˆf. And\nI(yi̸=ˆyi)is anindicator variablethat equals1ifyi̸=ˆyiand zero ifyi=ˆyi.indicator\nvariableIfI(yi̸=ˆyi)=0then theith observation was classified correctly by our\nclassification method; otherwise it was misclassified. Hence Equation2.8\ncomputes the fraction of incorrect classifications.",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.8529189825057983,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "Thetest errorrate associated with a set of test observations of the formtest error\n(x0,y0)is given by\nAve(I(y0̸=ˆy0)), (2.9)\nwhereˆy0is the predicted class label that results from applying the classifier\nto the test observation with predictorx0.Agoodclassifier is one for which\nthe test error (2.9) is smallest.",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.8700805306434631,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 7.895958027802408,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML08",
+      "subject": "machine_learning",
+      "query": "Why might a more restrictive model be preferable for interpreting predictor relationships?",
+      "relevant": [
+        "ml:p36",
+        "ml:p37"
+      ],
+      "retrieved": [
+        {
+          "text": "If we are mainly interested in inference, then restrictive models are much\nmore interpretable. For instance, when inference is the goal, the linear\nmodel may be a good choice since it will be quite easy to understand\nthe relationship betweenYandX1,X2,...,Xp.",
+          "source": "ml:p36",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.52854323387146,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "In general, as the flexibil-\nity of a method increases, its interpretability decreases.\nare considerably more flexible because they can generate a much wider\nrange of possible shapes to estimatef.\nOne might reasonably ask the following question:why would we ever\nchoose to use a more restrictive method instead of a very flexible approach?\nThere are several reasons that we might prefer a more restrictive model.\nIf we are mainly interested in inference, then restrictive models are much\nmore interpretable.",
+          "source": "ml:p36",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 0.6991670727729797,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        },
+        {
+          "text": "In some settings, however, we are only interested in prediction, and\nthe interpretability of the predictive model is simply not of interest. For\ninstance, if we seek to develop an algorithm to predict the price of a\nstock, our sole requirement for the algorithm is that it predict accurately—\ninterpretability is not a concern. In this setting, we might expect that it\nwill be best to use the most flexible model available. Surprisingly, this is\nnot always the case!",
+          "source": "ml:p37",
+          "subject": "machine_learning",
+          "score": 0.0,
+          "dense_score": 1.1036994457244873,
+          "rrf_score": 0.0,
+          "rerank_score": null
+        }
+      ],
+      "latency_ms": 8.307000040076673,
+      "metrics": {
+        "source_precision_at_k": 0.6666666666666666,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    }
+  ]
+}

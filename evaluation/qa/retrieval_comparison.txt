@@ -1,0 +1,6 @@
+Metric                         Baseline    Improved    Delta
+source_precision_at_k              0.405       0.405    +0.000
+source_recall_at_k                 0.976       0.976    +0.000
+hit_at_k                           1.000       1.000    +0.000
+mrr_at_k                           0.964       1.000    +0.036
+mean_warm_query_ms                 8.118     299.862  +291.744

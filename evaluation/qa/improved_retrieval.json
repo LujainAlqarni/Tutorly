@@ -1,0 +1,653 @@
+{
+  "profile": "improved",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "reranking": true,
+  "chunk_size": 400,
+  "chunk_overlap": 60,
+  "k": 3,
+  "query_count": 14,
+  "scope": "Pilot source-unit relevance labels authored from local project material; not independently reviewed. Python units are paragraphs; ML units are PDF pages (1-based physical page). Labels are not exhaustive outside this corpus.",
+  "macro": {
+    "source_precision_at_k": 0.40476190476190477,
+    "source_recall_at_k": 0.9761904761904762,
+    "hit_at_k": 1,
+    "mrr_at_k": 1.0
+  },
+  "mean_warm_query_ms": 299.8616012711344,
+  "by_subject": {
+    "python": {
+      "source_precision_at_k": 0.3333333333333333,
+      "source_recall_at_k": 1.0,
+      "hit_at_k": 1,
+      "mrr_at_k": 1.0
+    },
+    "machine_learning": {
+      "source_precision_at_k": 0.4583333333333333,
+      "source_recall_at_k": 0.9583333333333334,
+      "hit_at_k": 1,
+      "mrr_at_k": 1.0
+    }
+  },
+  "queries": [
+    {
+      "id": "PY01",
+      "subject": "python",
+      "query": "How do I keep a value in a named variable without declaring it?",
+      "relevant": [
+        "python:p2"
+      ],
+      "retrieved": [
+        {
+          "text": "Variables are used to store data values. Python does not require\nexplicit variable declarations.",
+          "source": "python:p2",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.5767874717712402,
+          "rrf_score": 0.03252247488101534,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A dictionary stores data in key-value pairs.",
+          "source": "python:p6",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.7314324378967285,
+          "rrf_score": 0.03252247488101534,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.",
+          "source": "python:p4",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.875362753868103,
+          "rrf_score": 0.03149801587301587,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 34.72116694319993,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY02",
+      "subject": "python",
+      "query": "Which built-in types represent numbers and truth values?",
+      "relevant": [
+        "python:p3"
+      ],
+      "retrieved": [
+        {
+          "text": "Python supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.",
+          "source": "python:p3",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.5082696080207825,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.",
+          "source": "python:p5",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.8433171510696411,
+          "rrf_score": 0.0315136476426799,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A dictionary stores data in key-value pairs.",
+          "source": "python:p6",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.7620447278022766,
+          "rrf_score": 0.016129032258064516,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 35.57208401616663,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY03",
+      "subject": "python",
+      "query": "How can I define a reusable block of instructions?",
+      "relevant": [
+        "python:p4"
+      ],
+      "retrieved": [
+        {
+          "text": "A function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.",
+          "source": "python:p4",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.6425882577896118,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "Python is a high-level, interpreted programming language.",
+          "source": "python:p1",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.8366037607192993,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.",
+          "source": "python:p5",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.8471941947937012,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 37.43683302309364,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY04",
+      "subject": "python",
+      "query": "What is the difference between an editable list and an immutable tuple?",
+      "relevant": [
+        "python:p5"
+      ],
+      "retrieved": [
+        {
+          "text": "A list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.",
+          "source": "python:p5",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.4354720115661621,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "Python supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.",
+          "source": "python:p3",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.7310469746589661,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.",
+          "source": "python:p4",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.8043367266654968,
+          "rrf_score": 0.031754032258064516,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 34.26975000184029,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY05",
+      "subject": "python",
+      "query": "How do I associate keys with values?",
+      "relevant": [
+        "python:p6"
+      ],
+      "retrieved": [
+        {
+          "text": "A dictionary stores data in key-value pairs.",
+          "source": "python:p6",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.6720340847969055,
+          "rrf_score": 0.01639344262295082,
+          "rerank_score": NaN
+        },
+        {
+          "text": "Variables are used to store data values. Python does not require\nexplicit variable declarations.",
+          "source": "python:p2",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.7941572070121765,
+          "rrf_score": 0.016129032258064516,
+          "rerank_score": NaN
+        },
+        {
+          "text": "Python supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.",
+          "source": "python:p3",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.8261091709136963,
+          "rrf_score": 0.015873015873015872,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 36.05599992442876,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "PY06",
+      "subject": "python",
+      "query": "Is Python a high-level interpreted language?",
+      "relevant": [
+        "python:p1"
+      ],
+      "retrieved": [
+        {
+          "text": "Python is a high-level, interpreted programming language.",
+          "source": "python:p1",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.2908315062522888,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.",
+          "source": "python:p4",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.705668568611145,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        },
+        {
+          "text": "A list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.",
+          "source": "python:p5",
+          "subject": "python",
+          "score": NaN,
+          "dense_score": 0.7527325749397278,
+          "rrf_score": 0.03125763125763126,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 38.05470804218203,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML01",
+      "subject": "machine_learning",
+      "query": "What does supervised learning use as its target during training?",
+      "relevant": [
+        "ml:p37"
+      ],
+      "retrieved": [
+        {
+          "text": "We will\ndiscuss this very important concept further in Section2.2and throughout\nthis book.\n2.1.4 Supervised Versus Unsupervised Learning\nMost statistical learning problems fall into one of two categories:supervisedsupervised\norunsupervised. The examples that we have discussed so far in this chap-unsupervisedter all fall into the supervised learning domain. For each observation of the\npredictor measurement(s)xi,i=1,...,nthere is an associated response\nmeasurementyi. We wish to fit a model that relates the response to the\npredictors, with the aim of accurately predicting the response for future\nobservations (prediction) or better understanding the relationship between\nthe response and the predictors (inference). Many classical statistical learn-\ning methods such as linear regression andlogistic regression(Chapter4), aslogistic\nregressionwell as more modern approaches such as GAM, boosting, and support vec-\ntor machines, operate in the supervised learning domain. The vast majority\nof this book is devoted to this setting.\nBy contrast, unsupervised learning describes the somewhat more chal-\nlenging situation in which for every observationi=1,...,n, we observe\na vector of measurementsxibut no associated responseyi. It is not pos-\nsible to fit a linear regression model, since there is no response variable\nto predict. In this setting, we are in some sense working blind; the sit-\nuation is referred to asunsupervisedbecause we lack a response vari-\nable that can supervise our analysis. What sort of statistical analysis is\npossible? We can seek to understand the relationships between the variables\nor between the observations. One statistical learning tool that we may use",
+          "source": "ml:p37",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5037182569503784,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "30 2. Statistical Learning\nand will be large if for some of the observations, the predicted and true\nresponses differ substantially.\nThe MSE in (2.5) is computed using the training data that was used to\nfit the model, and so should more accurately be referred to as thetraining\nMSE. But in general, we do not really care how well the method workstraining\nMSEon the training data. Rather,we are interested in the accuracy of the pre-\ndictions that we obtain when we apply our method to previously unseen\ntest data. Why is this what we care about? Suppose that we are interestedtest data\nin developing an algorithm to predict a stock’s price based on previous\nstock returns. We can train the method using stock returns from the past\n6 months. But we don’t really care how well our method predicts last week’s\nstock price. We instead care about how well it will predict tomorrow’s price\nor next month’s price. On a similar note, suppose that we have clinical\nmeasurements (e.g. weight, blood pressure, height, age, family history of\ndisease) for a number of patients, as well as information about whether each\npatient has diabetes. We can use these patients to train a statistical learn-\ning method to predict risk of diabetes based on clinical measurements. In\npractice, we want this method to accurately predict diabetes risk forfuture\npatientsbased on their clinical measurements. We are not very interested\nin whether or not the method accurately predicts diabetes risk for patients\nused to train the model, since we already know which of those patients\nhave diabetes.",
+          "source": "ml:p41",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5595606565475464,
+          "rrf_score": 0.031054405392392875,
+          "rerank_score": NaN
+        },
+        {
+          "text": "28 2. Statistical Learning\nbetween the groups. A clustering method could not be expected to assign\nall of the overlapping points to their correct group (blue, green, or orange).\nIn the examples shown in Figure2.8, there are only two variables, and\nso one can simply visually inspect the scatterplots of the observations in\norder to identify clusters. However, in practice, we often encounter data\nsets that contain many more than two variables. In this case, we cannot\neasily plot the observations. For instance, if there arepvariables in our\ndata set, thenp(p−1)/2distinct scatterplots can be made, and visual\ninspection is simply not a viable way to identify clusters. For this reason,\nautomated clustering methods are important. We discuss clustering and\nother unsupervised learning approaches in Chapter12.\nMany problems fall naturally into the supervised or unsupervised learn-\ning paradigms. However, sometimes the question of whether an analysis\nshould be considered supervised or unsupervised is less clear-cut. For in-\nstance, suppose that we have a set ofnobservations. Formof the observa-\ntions, wherem<n, we have both predictor measurements and a response\nmeasurement. For the remainingn−mobservations, we have predictor\nmeasurements but no response measurement. Such a scenario can arise if\nthe predictors can be measured relatively cheaply but the corresponding\nresponses are much more expensive to collect. We refer to this setting as\nasemi-supervised learningproblem. In this setting, we wish to use a sta-semi-\nsupervised\nlearning\ntistical learning method that can incorporate themobservations for which\nresponse measurements are available as well as then−mobservations for\nwhich they are not.",
+          "source": "ml:p39",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.6144489049911499,
+          "rrf_score": 0.031009615384615385,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 538.6532079428434,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML02",
+      "subject": "machine_learning",
+      "query": "How can customers be grouped when their spending labels are unknown?",
+      "relevant": [
+        "ml:p38"
+      ],
+      "retrieved": [
+        {
+          "text": "2.1 What Is Statistical Learning? 27\n0 2 4 6 8 10 12\n2 4 6 8 10 12\n0246\n2468\nX1X1\nX2\nX2\nFIGURE 2.8.A clustering data set involving three groups. Each group is\nshown using a different colored symbol.Left:The three groups are well-separated.\nIn this setting, a clustering approach should successfully identify the three groups.\nRight:There is some overlap among the groups. Now the clustering task is more\nchallenging.\nin this setting iscluster analysis, or clustering. The goal of cluster analysiscluster\nanalysisis to ascertain, on the basis ofx1,...,xn, whether the observations fall into\nrelatively distinct groups. For example, in a market segmentation study we\nmight observe multiple characteristics (variables) for potential customers,\nsuch as zip code, family income, and shopping habits. We might believe\nthat the customers fall into different groups, such as big spenders versus\nlow spenders. If the information about each customer’s spending patterns\nwere available, then a supervised analysis would be possible. However, this\ninformation is not available—that is, we do not know whether each poten-\ntial customer is a big spender or not. In this setting, we can try to cluster\nthe customers on the basis of the variables measured, in order to identify\ndistinct groups of potential customers. Identifying such groups can be of\ninterest because it might be that the groups differ with respect to some\nproperty of interest, such as spending habits.\nFigure2.8provides a simple illustration of the clustering problem. We\nhave plotted150observations with measurements on two variables,X1\nandX2.",
+          "source": "ml:p38",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.43306905031204224,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "30 2. Statistical Learning\nand will be large if for some of the observations, the predicted and true\nresponses differ substantially.\nThe MSE in (2.5) is computed using the training data that was used to\nfit the model, and so should more accurately be referred to as thetraining\nMSE. But in general, we do not really care how well the method workstraining\nMSEon the training data. Rather,we are interested in the accuracy of the pre-\ndictions that we obtain when we apply our method to previously unseen\ntest data. Why is this what we care about? Suppose that we are interestedtest data\nin developing an algorithm to predict a stock’s price based on previous\nstock returns. We can train the method using stock returns from the past\n6 months. But we don’t really care how well our method predicts last week’s\nstock price. We instead care about how well it will predict tomorrow’s price\nor next month’s price. On a similar note, suppose that we have clinical\nmeasurements (e.g. weight, blood pressure, height, age, family history of\ndisease) for a number of patients, as well as information about whether each\npatient has diabetes. We can use these patients to train a statistical learn-\ning method to predict risk of diabetes based on clinical measurements. In\npractice, we want this method to accurately predict diabetes risk forfuture\npatientsbased on their clinical measurements. We are not very interested\nin whether or not the method accurately predicts diabetes risk for patients\nused to train the model, since we already know which of those patients\nhave diabetes.",
+          "source": "ml:p41",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.6850934624671936,
+          "rrf_score": 0.031754032258064516,
+          "rerank_score": NaN
+        },
+        {
+          "text": "28 2. Statistical Learning\nbetween the groups. A clustering method could not be expected to assign\nall of the overlapping points to their correct group (blue, green, or orange).\nIn the examples shown in Figure2.8, there are only two variables, and\nso one can simply visually inspect the scatterplots of the observations in\norder to identify clusters. However, in practice, we often encounter data\nsets that contain many more than two variables. In this case, we cannot\neasily plot the observations. For instance, if there arepvariables in our\ndata set, thenp(p−1)/2distinct scatterplots can be made, and visual\ninspection is simply not a viable way to identify clusters. For this reason,\nautomated clustering methods are important. We discuss clustering and\nother unsupervised learning approaches in Chapter12.\nMany problems fall naturally into the supervised or unsupervised learn-\ning paradigms. However, sometimes the question of whether an analysis\nshould be considered supervised or unsupervised is less clear-cut. For in-\nstance, suppose that we have a set ofnobservations. Formof the observa-\ntions, wherem<n, we have both predictor measurements and a response\nmeasurement. For the remainingn−mobservations, we have predictor\nmeasurements but no response measurement. Such a scenario can arise if\nthe predictors can be measured relatively cheaply but the corresponding\nresponses are much more expensive to collect. We refer to this setting as\nasemi-supervised learningproblem. In this setting, we wish to use a sta-semi-\nsupervised\nlearning\ntistical learning method that can incorporate themobservations for which\nresponse measurements are available as well as then−mobservations for\nwhich they are not.",
+          "source": "ml:p39",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.6390902400016785,
+          "rrf_score": 0.031746031746031744,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 504.47695795446634,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML03",
+      "subject": "machine_learning",
+      "query": "What is semi-supervised learning when responses are available for only some observations?",
+      "relevant": [
+        "ml:p39"
+      ],
+      "retrieved": [
+        {
+          "text": "28 2. Statistical Learning\nbetween the groups. A clustering method could not be expected to assign\nall of the overlapping points to their correct group (blue, green, or orange).\nIn the examples shown in Figure2.8, there are only two variables, and\nso one can simply visually inspect the scatterplots of the observations in\norder to identify clusters. However, in practice, we often encounter data\nsets that contain many more than two variables. In this case, we cannot\neasily plot the observations. For instance, if there arepvariables in our\ndata set, thenp(p−1)/2distinct scatterplots can be made, and visual\ninspection is simply not a viable way to identify clusters. For this reason,\nautomated clustering methods are important. We discuss clustering and\nother unsupervised learning approaches in Chapter12.\nMany problems fall naturally into the supervised or unsupervised learn-\ning paradigms. However, sometimes the question of whether an analysis\nshould be considered supervised or unsupervised is less clear-cut. For in-\nstance, suppose that we have a set ofnobservations. Formof the observa-\ntions, wherem<n, we have both predictor measurements and a response\nmeasurement. For the remainingn−mobservations, we have predictor\nmeasurements but no response measurement. Such a scenario can arise if\nthe predictors can be measured relatively cheaply but the corresponding\nresponses are much more expensive to collect. We refer to this setting as\nasemi-supervised learningproblem. In this setting, we wish to use a sta-semi-\nsupervised\nlearning\ntistical learning method that can incorporate themobservations for which\nresponse measurements are available as well as then−mobservations for\nwhich they are not.",
+          "source": "ml:p39",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5172157287597656,
+          "rrf_score": 0.03252247488101534,
+          "rerank_score": NaN
+        },
+        {
+          "text": "We can then simply evaluate (2.6) on the\ntest observations, and select the learning method for which the test MSE is\nsmallest. But what if no test observations are available? In that case, one\nmight imagine simply selecting a statistical learning method that minimizes\nthe training MSE (2.5). This seems like it might be a sensible approach,",
+          "source": "ml:p41",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5622690916061401,
+          "rrf_score": 0.031754032258064516,
+          "rerank_score": NaN
+        },
+        {
+          "text": "In this section, we discuss some of the most important concepts that\narise in selecting a statistical learning procedure for a specific data set. As\nthe book progresses, we will explain how the concepts presented here can\nbe applied in practice.\n2.2.1 Measuring the Quality of Fit\nIn order to evaluate the performance of a statistical learning method on\na given data set, we need some way to measure how well its predictions\nactually match the observed data. That is, we need to quantify the extent\nto which the predicted response value for a given observation is close to\nthe true response value for that observation. In the regression setting, the\nmost commonly-used measure is themean squared error(MSE), given bymean\nsquared\nerror\nMSE =1 n n∑ i=1 (yi−ˆf(xi))2, (2.5)\nwhereˆf(xi)is the prediction thatˆfgives for theith observation. The MSE\nwill be small if the predicted responses are very close to the true responses,",
+          "source": "ml:p40",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5540944337844849,
+          "rrf_score": 0.031746031746031744,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 472.44079201482236,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML04",
+      "subject": "machine_learning",
+      "query": "Why select a model based on error on unseen observations rather than the training error?",
+      "relevant": [
+        "ml:p41",
+        "ml:p43",
+        "ml:p48"
+      ],
+      "retrieved": [
+        {
+          "text": "2.2 Assessing Model Accuracy 37\n2.2.3 The Classification Setting\nThus far, our discussion of model accuracy has been focused on the regres-\nsion setting. But many of the concepts that we have encountered, such\nas the bias-variance trade-off, transfer over to the classification setting\nwith only some modifications due to the fact thatyiis no longer quan-\ntitative. Suppose that we seek to estimatefon the basis of training obser-\nvations{(x1,y1),...,(xn,yn)}, where nowy1,...,ynare qualitative. The\nmost common approach for quantifying the accuracy of our estimateˆfis\nthe trainingerror rate, the proportion of mistakes that are made if we applyerror rate\nour estimateˆfto the training observations:\n1\nn\nn∑\ni=1\nI(yi̸=ˆyi). (2.8)\nHereˆyiis the predicted class label for theith observation usingˆf. And\nI(yi̸=ˆyi)is anindicator variablethat equals1ifyi̸=ˆyiand zero ifyi=ˆyi.indicator\nvariableIfI(yi̸=ˆyi)=0then theith observation was classified correctly by our\nclassification method; otherwise it was misclassified. Hence Equation2.8\ncomputes the fraction of incorrect classifications.\nEquation2.8is referred to as thetraining errorrate because it is com-training\nerrorputed based on the data that was used to train our classifier. As in the\nregression setting, we are most interested in the error rates that result from\napplying our classifier to test observations that were not used in training.",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.4431185722351074,
+          "rrf_score": 0.032018442622950824,
+          "rerank_score": NaN
+        },
+        {
+          "text": "2.2 Assessing Model Accuracy 29\n(Chapters2and4) and boosting (Chapter8), can be used in the case of\neither quantitative or qualitative responses.\nWe tend to select statistical learning methods on the basis of whether\nthe response is quantitative or qualitative; i.e. we might use linear regres-\nsion when quantitative and logistic regression when qualitative. However,\nwhether thepredictorsare qualitative or quantitative is generally consid-\nered less important. Most of the statistical learning methods discussed in\nthis book can be applied regardless of the predictor variable type, provided\nthat any qualitative predictors are properlycodedbefore the analysis is\nperformed. This is discussed in Chapter3.\n2.2 Assessing Model Accuracy\nOne of the key aims of this book is to introduce the reader to a wide range\nof statistical learning methods that extend far beyond the standard linear\nregression approach. Why is it necessary to introduce so many different\nstatistical learning approaches, rather than just a singlebestmethod?There\nis no free lunch in statistics:no one method dominates all others over all\npossible data sets. On a particular data set, one specific method may work\nbest, but some other method may work better on a similar but different\ndata set. Hence it is an important task to decide for any given set of data\nwhich method produces the best results. Selecting the best approach can\nbe one of the most challenging parts of performing statistical learning in\npractice.\nIn this section, we discuss some of the most important concepts that\narise in selecting a statistical learning procedure for a specific data set. As\nthe book progresses, we will explain how the concepts presented here can\nbe applied in practice.",
+          "source": "ml:p40",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.4817110300064087,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        },
+        {
+          "text": "We are not very interested\nin whether or not the method accurately predicts diabetes risk for patients\nused to train the model, since we already know which of those patients\nhave diabetes.\nTo state it more mathematically, suppose that we fit our statistical learn-\ning method on our training observations{(x1,y1),(x2,y2),...,(xn,yn)},\nand we obtain the estimateˆf. We can then computeˆf(x1),ˆf(x2),...,ˆf(xn).\nIf these are approximately equal toy1,y2,...,yn, then the training MSE\ngiven by (2.5) is small. However, we are really not interested in whether\nˆf(xi)≈yi; instead, we want to know whetherˆf(x0)is approximately equal\ntoy0, where(x0,y0)is apreviously unseen test observation not used to train\nthe statistical learning method. We want to choose the method that gives\nthe lowesttest MSE, as opposed to the lowest training MSE. In other words,test MSEif we had a large number of test observations, we could compute\nAve(y0−ˆf(x0))2, (2.6)\nthe average squared prediction error for these test observations(x0,y0).\nWe’d like to select the model for which this quantity is as small as possible.\nHow can we go about trying to select a method that minimizes the test\nMSE? In some settings, we may have a test data set available—that is,\nwe may have access to a set of observations that were not used to train\nthe statistical learning method. We can then simply evaluate (2.6) on the\ntest observations, and select the learning method for which the test MSE is\nsmallest.",
+          "source": "ml:p41",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5078408718109131,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 467.83091698307544,
+      "metrics": {
+        "source_precision_at_k": 0.6666666666666666,
+        "source_recall_at_k": 0.6666666666666666,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML05",
+      "subject": "machine_learning",
+      "query": "What does it mean when training MSE is low but test MSE is high?",
+      "relevant": [
+        "ml:p43"
+      ],
+      "retrieved": [
+        {
+          "text": "The horizontal dashed line indicates Var(ϵ),\nthe irreducible error in (2.3), which corresponds to the lowest achievable\ntest MSE among all possible methods. Hence, the smoothing spline repre-\nsented by the blue curve is close to optimal.\nIn the right-hand panel of Figure2.9, as the flexibility of the statistical\nlearning method increases, we observe a monotone decrease in the training\nMSE and aU-shapein the test MSE. This is a fundamental property of\nstatistical learning that holds regardless of the particular data set at hand\nand regardless of the statistical method being used. As model flexibility\nincreases, the training MSE will decrease, but the test MSE may not. When\na given method yields a small training MSE but a large test MSE, we are\nsaid to beoverfittingthe data. This happens because our statistical learning\nprocedure is working too hard to find patterns in the training data, and\nmay be picking up some patterns that are just caused by random chance\nrather than by true properties of the unknown functionf. When we overfit\nthe training data, the test MSE will be very large because the supposed\npatterns that the method found in the training data simply don’t exist\nin the test data. Note that regardless of whether or not overfitting has\noccurred, we almost always expect the training MSE to be smaller than\nthe test MSE because most statistical learning methods either directly or\nindirectly seek to minimize the training MSE. Overfitting refers specifically\nto the case in which a less flexible model would have yielded a smaller\ntest MSE.\nFigure2.10provides another example in which the truefis approxi-\nmately linear.",
+          "source": "ml:p43",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5331466794013977,
+          "rrf_score": 0.031099324975891997,
+          "rerank_score": NaN
+        },
+        {
+          "text": "30 2. Statistical Learning\nand will be large if for some of the observations, the predicted and true\nresponses differ substantially.\nThe MSE in (2.5) is computed using the training data that was used to\nfit the model, and so should more accurately be referred to as thetraining\nMSE. But in general, we do not really care how well the method workstraining\nMSEon the training data. Rather,we are interested in the accuracy of the pre-\ndictions that we obtain when we apply our method to previously unseen\ntest data. Why is this what we care about? Suppose that we are interestedtest data\nin developing an algorithm to predict a stock’s price based on previous\nstock returns. We can train the method using stock returns from the past\n6 months. But we don’t really care how well our method predicts last week’s\nstock price. We instead care about how well it will predict tomorrow’s price\nor next month’s price. On a similar note, suppose that we have clinical\nmeasurements (e.g. weight, blood pressure, height, age, family history of\ndisease) for a number of patients, as well as information about whether each\npatient has diabetes. We can use these patients to train a statistical learn-\ning method to predict risk of diabetes based on clinical measurements. In\npractice, we want this method to accurately predict diabetes risk forfuture\npatientsbased on their clinical measurements. We are not very interested\nin whether or not the method accurately predicts diabetes risk for patients\nused to train the model, since we already know which of those patients\nhave diabetes.",
+          "source": "ml:p41",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5354483127593994,
+          "rrf_score": 0.031054405392392875,
+          "rerank_score": NaN
+        },
+        {
+          "text": "36 2. Statistical Learning\n2 5 10 20\n0.0 0.5 1.0 1.5 2.0 2.5\nFlexibility\n2 5 10 20\n0.0 0.5 1.0 1.5 2.0 2.5\nFlexibility\n2 5 10 20\n0 5 10 15 20\nFlexibility\nMSE\nBias\nVar\nFIGURE 2.12.Squared bias (blue curve), variance (orange curve), Var(ϵ)\n(dashed line), and test MSE (red curve) for the three data sets in Figures2.9–2.11.\nThe vertical dotted line indicates the flexibility level corresponding to the smallest\ntest MSE.\nas flexibility increases. Consequently, the test MSE declines substantially\nbefore experiencing a small increase as model flexibility increases.\nThe relationship between bias, variance, and test set MSE given in Equa-\ntion2.7and displayed in Figure2.12is referred to as thebias-variance\ntrade-off. Good test set performance of a statistical learning method re-bias-variance\ntrade-offquires low variance as well as low squared bias. This is referred to as a\ntrade-off because it is easy to obtain a method with extremely low bias but\nhigh variance (for instance, by drawing a curve that passes through every\nsingle training observation) or a method with very low variance but high\nbias (by fitting a horizontal line to the data). The challenge lies in finding\na method for which both the variance and the squared bias are low. This\ntrade-off is one of the most important recurring themes in this book.",
+          "source": "ml:p47",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.6112034320831299,
+          "rrf_score": 0.031054405392392875,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 509.07662499230355,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML06",
+      "subject": "machine_learning",
+      "query": "How do bias and variance change as flexibility increases?",
+      "relevant": [
+        "ml:p46",
+        "ml:p47"
+      ],
+      "retrieved": [
+        {
+          "text": "Consequently, the expected\ntest MSE declines. However, at some point increasing flexibility has little\nimpact on the bias but starts to significantly increase the variance. When\nthis happens the test MSE increases. Note that we observed this pattern\nof decreasing test MSE followed by increasing test MSE in the right-hand\npanels of Figures2.9–2.11.\nThe three plots in Figure2.12illustrate Equation2.7for the examples in\nFigures2.9–2.11. In each case the blue solid curve represents the squared\nbias, for different levels of flexibility, while the orange curve corresponds to\nthe variance. The horizontal dashed line represents Var(ϵ), the irreducible\nerror. Finally, the red curve, corresponding to the test set MSE, is the sum\nof these three quantities. In all three cases, the variance increases and the\nbias decreases as the method’s flexibility increases. However, the flexibility\nlevel corresponding to the optimal test MSE differs considerably among the\nthree data sets, because the squared bias and variance change at different\nrates in each of the data sets. In the left-hand panel of Figure2.12, the\nbias initially decreases rapidly, resulting in an initial sharp decrease in the\nexpected test MSE. On the other hand, in the center panel of Figure2.12\nthe truefis close to linear, so there is only a small decrease in bias as flex-\nibility increases, and the test MSE only declines slightly before increasing\nrapidly as the variance increases. Finally, in the right-hand panel of Fig-\nure2.12, as flexibility increases, there is a dramatic decline in bias because\nthe truefis very non-linear. There is also very little increase in variance",
+          "source": "ml:p46",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.2955782413482666,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "36 2. Statistical Learning\n2 5 10 20\n0.0 0.5 1.0 1.5 2.0 2.5\nFlexibility\n2 5 10 20\n0.0 0.5 1.0 1.5 2.0 2.5\nFlexibility\n2 5 10 20\n0 5 10 15 20\nFlexibility\nMSE\nBias\nVar\nFIGURE 2.12.Squared bias (blue curve), variance (orange curve), Var(ϵ)\n(dashed line), and test MSE (red curve) for the three data sets in Figures2.9–2.11.\nThe vertical dotted line indicates the flexibility level corresponding to the smallest\ntest MSE.\nas flexibility increases. Consequently, the test MSE declines substantially\nbefore experiencing a small increase as model flexibility increases.\nThe relationship between bias, variance, and test set MSE given in Equa-\ntion2.7and displayed in Figure2.12is referred to as thebias-variance\ntrade-off. Good test set performance of a statistical learning method re-bias-variance\ntrade-offquires low variance as well as low squared bias. This is referred to as a\ntrade-off because it is easy to obtain a method with extremely low bias but\nhigh variance (for instance, by drawing a curve that passes through every\nsingle training observation) or a method with very low variance but high\nbias (by fitting a horizontal line to the data). The challenge lies in finding\na method for which both the variance and the squared bias are low. This\ntrade-off is one of the most important recurring themes in this book.",
+          "source": "ml:p47",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.3657182455062866,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        },
+        {
+          "text": "2.2 Assessing Model Accuracy 35\none of these data points may cause the estimateˆfto change considerably.\nIn contrast, the orange least squares line is relatively inflexible and has low\nvariance, because moving any single observation will likely cause only a\nsmall shift in the position of the line.\nOn the other hand,biasrefers to the error that is introduced by approxi-\nmating a real-life problem, which may be extremely complicated, by a much\nsimpler model. For example, linear regression assumes that there is a linear\nrelationship betweenYandX1,X2,...,Xp. It is unlikely that any real-life\nproblem truly has such a simple linear relationship, and so performing lin-\near regression will undoubtedly result in some bias in the estimate off. In\nFigure2.11, the truefis substantially non-linear, so no matter how many\ntraining observations we are given, it will not be possible to produce an\naccurate estimate using linear regression. In other words, linear regression\nresults in high bias in this example. However, in Figure2.10the truef\nis very close to linear, and so given enough data, it should be possible for\nlinear regression to produce an accurate estimate. Generally, more flexible\nmethods result in less bias.\nAs a general rule, as we use more flexible methods, the variance will\nincrease and the bias will decrease. The relative rate of change of these\ntwo quantities determines whether the test MSE increases or decreases. As\nwe increase the flexibility of a class of methods, the bias tends to initially\ndecrease faster than the variance increases. Consequently, the expected\ntest MSE declines. However, at some point increasing flexibility has little\nimpact on the bias but starts to significantly increase the variance.",
+          "source": "ml:p46",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.45943841338157654,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 437.85479199141264,
+      "metrics": {
+        "source_precision_at_k": 0.6666666666666666,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML07",
+      "subject": "machine_learning",
+      "query": "How is classification error calculated from misclassified examples?",
+      "relevant": [
+        "ml:p48"
+      ],
+      "retrieved": [
+        {
+          "text": "2.2 Assessing Model Accuracy 37\n2.2.3 The Classification Setting\nThus far, our discussion of model accuracy has been focused on the regres-\nsion setting. But many of the concepts that we have encountered, such\nas the bias-variance trade-off, transfer over to the classification setting\nwith only some modifications due to the fact thatyiis no longer quan-\ntitative. Suppose that we seek to estimatefon the basis of training obser-\nvations{(x1,y1),...,(xn,yn)}, where nowy1,...,ynare qualitative. The\nmost common approach for quantifying the accuracy of our estimateˆfis\nthe trainingerror rate, the proportion of mistakes that are made if we applyerror rate\nour estimateˆfto the training observations:\n1\nn\nn∑\ni=1\nI(yi̸=ˆyi). (2.8)\nHereˆyiis the predicted class label for theith observation usingˆf. And\nI(yi̸=ˆyi)is anindicator variablethat equals1ifyi̸=ˆyiand zero ifyi=ˆyi.indicator\nvariableIfI(yi̸=ˆyi)=0then theith observation was classified correctly by our\nclassification method; otherwise it was misclassified. Hence Equation2.8\ncomputes the fraction of incorrect classifications.\nEquation2.8is referred to as thetraining errorrate because it is com-training\nerrorputed based on the data that was used to train our classifier. As in the\nregression setting, we are most interested in the error rates that result from\napplying our classifier to test observations that were not used in training.",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.3730331063270569,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "As in the\nregression setting, we are most interested in the error rates that result from\napplying our classifier to test observations that were not used in training.\nThetest errorrate associated with a set of test observations of the formtest error\n(x0,y0)is given by\nAve(I(y0̸=ˆy0)), (2.9)\nwhereˆy0is the predicted class label that results from applying the classifier\nto the test observation with predictorx0.Agoodclassifier is one for which\nthe test error (2.9) is smallest.\nThe Bayes Classifier\nIt is possible to show (though the proof is outside of the scope of this\nbook) that the test error rate given in (2.9) is minimized, on average, by a\nvery simple classifier thatassigns each observation to the most likely class,\ngiven its predictor values. In other words, we should simply assign a test\nobservation with predictor vectorx0to the classjfor which\nPr(Y=j|X=x0) (2.10)\nis largest. Note that (2.10) is aconditional probability: it is the probabilityconditional\nprobabilitythatY=j, given the observed predictor vectorx0. This very simple clas-\nsifier is called theBayes classifier. In a two-class problem where there areBayes\nclassifieronly two possible response values, sayclass 1orclass 2, the Bayes classifier",
+          "source": "ml:p48",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.4751167297363281,
+          "rrf_score": 0.03200204813108039,
+          "rerank_score": NaN
+        },
+        {
+          "text": "In this section, we discuss some of the most important concepts that\narise in selecting a statistical learning procedure for a specific data set. As\nthe book progresses, we will explain how the concepts presented here can\nbe applied in practice.\n2.2.1 Measuring the Quality of Fit\nIn order to evaluate the performance of a statistical learning method on\na given data set, we need some way to measure how well its predictions\nactually match the observed data. That is, we need to quantify the extent\nto which the predicted response value for a given observation is close to\nthe true response value for that observation. In the regression setting, the\nmost commonly-used measure is themean squared error(MSE), given bymean\nsquared\nerror\nMSE =1 n n∑ i=1 (yi−ˆf(xi))2, (2.5)\nwhereˆf(xi)is the prediction thatˆfgives for theith observation. The MSE\nwill be small if the predicted responses are very close to the true responses,",
+          "source": "ml:p40",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.5580410957336426,
+          "rrf_score": 0.03125763125763126,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 523.7574999919161,
+      "metrics": {
+        "source_precision_at_k": 0.3333333333333333,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    },
+    {
+      "id": "ML08",
+      "subject": "machine_learning",
+      "query": "Why might a more restrictive model be preferable for interpreting predictor relationships?",
+      "relevant": [
+        "ml:p36",
+        "ml:p37"
+      ],
+      "retrieved": [
+        {
+          "text": "2.1 What Is Statistical Learning? 25\nFlexibility\nInterpretability\nLow High\nLow High\nSubset Selection\nLasso\nLeast Squares\nGeneralized Additive Models\nTrees\nBagging, Boosting\nSupport Vector Machines\nDeep Learning\nFIGURE 2.7.A representation of the tradeoff between flexibility and inter-\npretability, using different statistical learning methods. In general, as the flexibil-\nity of a method increases, its interpretability decreases.\nare considerably more flexible because they can generate a much wider\nrange of possible shapes to estimatef.\nOne might reasonably ask the following question:why would we ever\nchoose to use a more restrictive method instead of a very flexible approach?\nThere are several reasons that we might prefer a more restrictive model.\nIf we are mainly interested in inference, then restrictive models are much\nmore interpretable. For instance, when inference is the goal, the linear\nmodel may be a good choice since it will be quite easy to understand\nthe relationship betweenYandX1,X2,...,Xp. In contrast, very flexible\napproaches, such as the splines discussed in Chapter7and displayed in\nFigures2.5and2.6, and the boosting methods discussed in Chapter8, can\nlead to such complicated estimates offthat it is diﬀicult to understand\nhow any individual predictor is associated with the response.\nFigure2.7provides an illustration of the trade-off between flexibility and\ninterpretability for some of the methods that we cover in this book. Least\nsquares linear regression, discussed in Chapter3, is relatively inflexible but\nis quite interpretable.",
+          "source": "ml:p36",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.38201892375946045,
+          "rrf_score": 0.03278688524590164,
+          "rerank_score": NaN
+        },
+        {
+          "text": "Figure2.7provides an illustration of the trade-off between flexibility and\ninterpretability for some of the methods that we cover in this book. Least\nsquares linear regression, discussed in Chapter3, is relatively inflexible but\nis quite interpretable. Thelasso, discussed in Chapter6, relies upon thelasso\nlinear model (2.4) but uses an alternative fitting procedure for estimating\nthe coeﬀicientsβ0,β1,...,βp. The new procedure is more restrictive in es-\ntimating the coeﬀicients, and sets a number of them to exactly zero. Hence\nin this sense the lasso is a less flexible approach than linear regression.\nIt is also more interpretable than linear regression, because in the final\nmodel the response variable will only be related to a small subset of the\npredictors—namely, those with nonzero coeﬀicient estimates.Generalized\nadditive models(GAMs), discussed in Chapter7, instead extend the lin-generalized\nadditive\nmodel\near model (2.4) to allow for certain non-linear relationships. Consequently,",
+          "source": "ml:p36",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.4444710612297058,
+          "rrf_score": 0.031754032258064516,
+          "rerank_score": NaN
+        },
+        {
+          "text": "We will\ndiscuss this very important concept further in Section2.2and throughout\nthis book.\n2.1.4 Supervised Versus Unsupervised Learning\nMost statistical learning problems fall into one of two categories:supervisedsupervised\norunsupervised. The examples that we have discussed so far in this chap-unsupervisedter all fall into the supervised learning domain. For each observation of the\npredictor measurement(s)xi,i=1,...,nthere is an associated response\nmeasurementyi. We wish to fit a model that relates the response to the\npredictors, with the aim of accurately predicting the response for future\nobservations (prediction) or better understanding the relationship between\nthe response and the predictors (inference). Many classical statistical learn-\ning methods such as linear regression andlogistic regression(Chapter4), aslogistic\nregressionwell as more modern approaches such as GAM, boosting, and support vec-\ntor machines, operate in the supervised learning domain. The vast majority\nof this book is devoted to this setting.\nBy contrast, unsupervised learning describes the somewhat more chal-\nlenging situation in which for every observationi=1,...,n, we observe\na vector of measurementsxibut no associated responseyi. It is not pos-\nsible to fit a linear regression model, since there is no response variable\nto predict. In this setting, we are in some sense working blind; the sit-\nuation is referred to asunsupervisedbecause we lack a response vari-\nable that can supervise our analysis. What sort of statistical analysis is\npossible? We can seek to understand the relationships between the variables\nor between the observations. One statistical learning tool that we may use",
+          "source": "ml:p37",
+          "subject": "machine_learning",
+          "score": NaN,
+          "dense_score": 0.549107551574707,
+          "rrf_score": 0.03149801587301587,
+          "rerank_score": NaN
+        }
+      ],
+      "latency_ms": 527.8610839741305,
+      "metrics": {
+        "source_precision_at_k": 0.6666666666666666,
+        "source_recall_at_k": 1.0,
+        "hit_at_k": 1,
+        "mrr_at_k": 1.0
+      }
+    }
+  ]
+}
