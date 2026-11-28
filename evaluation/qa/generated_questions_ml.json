@@ -1,0 +1,65 @@
+{
+  "context": "We wish to fit a model that relates the response to the predictors, with the aim of accurately predicting the response for future observations (prediction) or better understanding the relationship between the response and the predictors (inference).\n\nIt is not possible to fit a linear regression model, since there is no response variable to predict.\n\nFor example, in a market segmentation study we might observe multiple characteristics (variables) for potential customers, such as zip code, family income, and shopping habits. We might believe that the customers fall into different groups, such as big spenders versus low spenders. If the information about each customer’s spending patterns were available, then a supervised analysis would be possible. However, this information is not available—that is, we do not know whether each potential customer is a big spender or not. In this setting, we can try to cluster the customers on the basis of the variables measured, in order to identify distinct groups of potential customers. Identifying such groups can be of interest because it might be that the groups differ with respect to some property of interest, such as spending habits.",
+  "questions": [
+    {
+      "question": "A market research team has each potential customer’s zip code, family income, and shopping habits, but does not know whether each customer is a big spender. Which approach fits this situation?",
+      "options": [
+        "Cluster customers using their measured characteristics to identify groups.",
+        "Fit a linear regression model even though there is no response variable.",
+        "Use supervised analysis based on known big-spender labels.",
+        "Predict future spending using spending-pattern information that is unavailable."
+      ],
+      "correct_answer": "Cluster customers using their measured characteristics to identify groups.",
+      "explanation": "Clustering can be used to identify groups based on the customer characteristics that are available, even when spending labels are unknown.",
+      "evidence": "In this setting, we can try to cluster the customers on the basis of the variables measured, in order to identify distinct groups of potential customers."
+    },
+    {
+      "question": "Suppose the research team now has information about each customer’s spending patterns. What kind of analysis does this make possible?",
+      "options": [
+        "A supervised analysis using the spending-pattern information.",
+        "Only clustering, because response information is unavailable.",
+        "No analysis, because customer characteristics cannot be used with spending information.",
+        "An analysis that requires there to be no response variable."
+      ],
+      "correct_answer": "A supervised analysis using the spending-pattern information.",
+      "explanation": "The context states that supervised analysis would be possible if the customers’ spending-pattern information were available.",
+      "evidence": "If the information about each customer’s spending patterns were available, then a supervised analysis would be possible."
+    },
+    {
+      "question": "A dataset includes a response and predictors, and a team wants to use the predictors to estimate the response for future observations. Which aim does this describe?",
+      "options": [
+        "Prediction",
+        "Inference",
+        "Identifying customer groups from measured variables",
+        "Fitting a model without a response variable"
+      ],
+      "correct_answer": "Prediction",
+      "explanation": "Using predictors to estimate the response for future observations is the prediction aim described in the context.",
+      "evidence": "with the aim of accurately predicting the response for future observations (prediction)"
+    },
+    {
+      "question": "A team has a response and predictors, but its main goal is to better understand how they are related rather than to predict future responses. What is this aim called?",
+      "options": [
+        "Inference",
+        "Prediction",
+        "Clustering",
+        "Identifying groups without a response variable"
+      ],
+      "correct_answer": "Inference",
+      "explanation": "The context calls better understanding the relationship between the response and predictors inference.",
+      "evidence": "better understanding the relationship between the response and the predictors (inference)."
+    },
+    {
+      "question": "A team clusters potential customers using measured characteristics, without knowing their spending-pattern labels. Which interpretation of the resulting groups is supported?",
+      "options": [
+        "The groups might differ with respect to spending habits.",
+        "The groups establish which individual customers are big spenders.",
+        "The groups predict responses for future observations.",
+        "The groups show that spending habits are identical across customers."
+      ],
+      "correct_answer": "The groups might differ with respect to spending habits.",
+      "explanation": "The groups can be useful because they may differ in a property of interest, such as spending habits.",
+      "evidence": "Identifying such groups can be of interest because it might be that the groups differ with respect to some property of interest, such as spending habits."
+    }
+  ]
+}

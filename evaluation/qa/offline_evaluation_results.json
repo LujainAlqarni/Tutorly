@@ -1,0 +1,829 @@
+{
+  "adaptation": {
+    "passed": 96,
+    "total": 96,
+    "cases": [
+      {
+        "pattern": "FFFFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFFFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFFT",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFFT",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFFTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFTF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFTF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFFTT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFTT",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFFTT",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFTFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFTFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFTFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFTFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFTFT",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFTFT",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFTTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFTTF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFTTF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFTTT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FFTTT",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FFTTT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "FTFFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTFFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTFFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTFFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTFFT",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTFFT",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTFTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTFTF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTFTF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTFTT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTFTT",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTFTT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "FTTFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTTFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTTFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTTFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTTFT",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTTFT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "FTTTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "FTTTF",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTTTF",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "FTTTT",
+        "start": "easy",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "FTTTT",
+        "start": "medium",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "FTTTT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TFFFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFFFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFFFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFFFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFFFT",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFFFT",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFFTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFFTF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFFTF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFFTT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFFTT",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFFTT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TFTFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFTFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFTFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFTFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFTFT",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFTFT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TFTTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TFTTF",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFTTF",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TFTTT",
+        "start": "easy",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TFTTT",
+        "start": "medium",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TFTTT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTFFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTFFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTFFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTFFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTFFT",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTFFT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTFTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTFTF",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTFTF",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTFTT",
+        "start": "easy",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTFTT",
+        "start": "medium",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTFTT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTTFF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTTFF",
+        "start": "medium",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTTFF",
+        "start": "hard",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTTFT",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTTFT",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTTFT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTTTF",
+        "start": "easy",
+        "expected": "easy",
+        "actual": "easy",
+        "passed": true
+      },
+      {
+        "pattern": "TTTTF",
+        "start": "medium",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTTTF",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTTTT",
+        "start": "easy",
+        "expected": "medium",
+        "actual": "medium",
+        "passed": true
+      },
+      {
+        "pattern": "TTTTT",
+        "start": "medium",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      },
+      {
+        "pattern": "TTTTT",
+        "start": "hard",
+        "expected": "hard",
+        "actual": "hard",
+        "passed": true
+      }
+    ]
+  },
+  "grading": {
+    "passed": 16,
+    "total": 16,
+    "cases": [
+      {
+        "key": "A",
+        "selected": "A",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "key": "A",
+        "selected": "B",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "A",
+        "selected": "C",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "A",
+        "selected": "D",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "B",
+        "selected": "A",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "B",
+        "selected": "B",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "key": "B",
+        "selected": "C",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "B",
+        "selected": "D",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "C",
+        "selected": "A",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "C",
+        "selected": "B",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "C",
+        "selected": "C",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "key": "C",
+        "selected": "D",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "D",
+        "selected": "A",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "D",
+        "selected": "B",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "D",
+        "selected": "C",
+        "expected": false,
+        "actual": false,
+        "passed": true
+      },
+      {
+        "key": "D",
+        "selected": "D",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      }
+    ]
+  },
+  "source_audit": {
+    "inventory": [
+      {
+        "subject": "machine_learning",
+        "configured_urls": 11,
+        "unique_urls": 11,
+        "local_files": 3
+      },
+      {
+        "subject": "python",
+        "configured_urls": 124,
+        "unique_urls": 104,
+        "local_files": 1
+      },
+      {
+        "subject": "shared",
+        "configured_urls": 0,
+        "unique_urls": 0,
+        "local_files": 0
+      }
+    ],
+    "identical_files": [
+      {
+        "sha256": "7ed447d1a513c5dd95240a829603310f1d319a14a8079ddfb180c6a3d9d9a6ff",
+        "files": [
+          "data/sources/machine_learning/files/AnIntroductiontoStatisticalLearning.pdf",
+          "data/sources/machine_learning/files/ISLRv2_corrected_June_2023 (1).pdf"
+        ]
+      }
+    ]
+  }
+}

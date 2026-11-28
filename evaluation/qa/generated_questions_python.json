@@ -1,0 +1,65 @@
+{
+  "context": "Python is a high-level, interpreted programming language.\n\nVariables are used to store data values. Python does not require\nexplicit variable declarations.\n\nPython supports several built-in data types, including integers,\nfloats, strings, booleans, lists, tuples, dictionaries, and sets.\n\nA function is a reusable block of code that performs a specific task.\nFunctions are defined using the def keyword.\n\nA list is an ordered and mutable collection of elements.\nA tuple is ordered but immutable.\n\nA dictionary stores data in key-value pairs.",
+  "questions": [
+    {
+      "question": "Which description applies to Python?",
+      "options": [
+        "A high-level, interpreted programming language",
+        "A low-level, interpreted programming language",
+        "A high-level, compiled programming language",
+        "A low-level, compiled programming language"
+      ],
+      "correct_answer": "A high-level, interpreted programming language",
+      "explanation": "Python is described as a high-level, interpreted programming language.",
+      "evidence": "Python is a high-level, interpreted programming language."
+    },
+    {
+      "question": "What is the purpose of variables in Python?",
+      "options": [
+        "To store data values",
+        "To define reusable blocks of code",
+        "To store data in key-value pairs",
+        "To make collections immutable"
+      ],
+      "correct_answer": "To store data values",
+      "explanation": "Variables are used to store data values.",
+      "evidence": "Variables are used to store data values."
+    },
+    {
+      "question": "Which keyword is used to define a function in Python?",
+      "options": [
+        "def",
+        "list",
+        "tuple",
+        "set"
+      ],
+      "correct_answer": "def",
+      "explanation": "The context states that functions are defined using the def keyword.",
+      "evidence": "Functions are defined using the def keyword."
+    },
+    {
+      "question": "Which collection is ordered and mutable?",
+      "options": [
+        "A list",
+        "A tuple",
+        "A dictionary",
+        "A set"
+      ],
+      "correct_answer": "A list",
+      "explanation": "A list is described as an ordered and mutable collection of elements.",
+      "evidence": "A list is an ordered and mutable collection of elements."
+    },
+    {
+      "question": "How does a dictionary store data?",
+      "options": [
+        "In key-value pairs",
+        "As an ordered and mutable collection of elements",
+        "As an ordered but immutable collection",
+        "As individual data values stored by variables"
+      ],
+      "correct_answer": "In key-value pairs",
+      "explanation": "A dictionary stores data in key-value pairs.",
+      "evidence": "A dictionary stores data in key-value pairs."
+    }
+  ]
+}
