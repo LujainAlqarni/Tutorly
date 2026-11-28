@@ -25,7 +25,7 @@ def build_orchestrator(*, database=None, retriever=None, tutor=_DEFAULT_TUTOR):
 
 
 def build_workflow(*, database=None, retriever=None, preparer=None, chat_tutor=None, tutor=_DEFAULT_TUTOR, artifact_dir=None,
-                   context_policy=None, token_counter=None, memory_extractor=None):
+                   context_policy=None, token_counter=None, memory_extractor=None, curriculum_policy=None):
     """Complete local interface: no HTTP routes or frontend required."""
     from database.workflow import WorkflowRepository
     from agents.conversation_tutor import ConversationTutor
@@ -37,7 +37,8 @@ def build_workflow(*, database=None, retriever=None, preparer=None, chat_tutor=N
     if preparer is None:
         from .preparation import SubjectPreparer
         from agents.curriculum_agent import CurriculumAgent
-        preparer=SubjectPreparer(curriculum_agent=CurriculumAgent(core.writer.client),artifact_dir=artifact_dir)
+        preparer=SubjectPreparer(curriculum_agent=CurriculumAgent(core.writer.client),artifact_dir=artifact_dir,
+                                curriculum_policy=curriculum_policy)
     if retriever is None:
         core.retriever=RAGRetriever(preparer=preparer)
     return LearningWorkflow(orchestrator=core,repository=WorkflowRepository(core.store.path),

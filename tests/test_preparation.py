@@ -127,6 +127,49 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.preparer.load('python').curriculum.version,2)
         self.assertTrue(old.index_dir.is_dir())
 
+    def test_policy_change_requires_explicit_refresh_and_keeps_previous_version(self):
+        first=self.preparer.prepare('python')
+        old=self.preparer.load('python')
+        changed=self.fresh(curriculum_policy=dict(scope='Practical introductory variables'))
+        self.assertEqual(changed.prepare('python'),first)
+        self.assertEqual(changed.prepare('python',refresh=True).version,2)
+        self.assertEqual(changed.load('python',version=1).artifact_id,old.artifact_id)
+        self.assertEqual(self.index.call_count,1)
+        quality=json.loads((changed.load('python').index_dir.parent/'curriculum_quality.json').read_text())
+        self.assertEqual(quality['policy']['scope'],'Practical introductory variables')
+        self.assertEqual(changed.status('python')['curriculum_summary']['skills'],1)
+
+    def test_tampered_quality_receipt_cannot_be_loaded(self):
+        self.preparer.prepare('python')
+        path=self.preparer.load('python').index_dir.parent/'curriculum_quality.json'
+        path.write_text('{}')
+        with self.assertRaises(SubjectPreparationError):self.fresh().load('python')
+
+    def test_legacy_prepared_version_without_quality_report_remains_readable(self):
+        self.preparer.prepare('python')
+        bundle=self.preparer.load('python')
+        path=bundle.index_dir.parent/'manifest.json'
+        manifest=json.loads(path.read_text())
+        manifest['settings']['curriculum']['schema']=1
+        manifest.pop('curriculum_quality_sha256')
+        atomic_json(path,manifest)
+        (bundle.index_dir.parent/'curriculum_quality.json').unlink()
+        self.assertEqual(self.fresh().load('python').artifact_id,bundle.artifact_id)
+
+    def test_failed_quality_review_never_replaces_active_curriculum(self):
+        self.preparer.prepare('python')
+        old=self.preparer.load('python')
+        original=self.agent.planner.request
+        def reject(phase,payload,schema):
+            value=original(phase,payload,schema)
+            if phase=='review':value.distinct_skills=False;value.issues=['Duplicate abilities']
+            return value
+        self.agent.planner.request=reject
+        with self.assertRaises(SubjectPreparationError):
+            self.preparer.prepare('python',regenerate_curriculum=True)
+        self.assertEqual(self.fresh().load('python').artifact_id,old.artifact_id)
+        self.assertEqual(self.preparer.status('python')['state'],'failed')
+
     def test_corrupt_artifacts_fail_without_source_or_model_fallback(self):
         self.preparer.prepare('python')
         bundle=self.preparer.load('python')

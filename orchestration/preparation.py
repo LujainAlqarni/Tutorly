@@ -46,7 +46,7 @@ def _now():
 class SubjectPreparer:
     def __init__(self, *, curriculum_agent=None, curriculum_dir=None, artifact_dir=None,
                  index_builder=None, document_loader=None, subjects=None,
-                 batch_chars=24000, request_bytes=96000):
+                 batch_chars=24000, request_bytes=96000, curriculum_policy=None):
         from rag.config import DATA_DIR
         self.agent = curriculum_agent if curriculum_agent is not None else CurriculumAgent()
         self.directory = Path(curriculum_dir) if curriculum_dir is not None else DATA_DIR/'curricula'
@@ -55,7 +55,7 @@ class SubjectPreparer:
         self.document_loader = document_loader
         self.subjects = subjects
         self.builder = BatchedCurriculumBuilder(self.agent, checkpoint_dir=self.artifacts/'checkpoints',
-                                                batch_chars=batch_chars, request_bytes=request_bytes)
+                                                batch_chars=batch_chars, request_bytes=request_bytes,policy=curriculum_policy)
         self._verified = {}
 
     def available_subjects(self):
@@ -138,6 +138,10 @@ class SubjectPreparer:
                 raise ValueError('curriculum identity mismatch')
             if _hash_file(path/'curriculum.json')!=manifest['curriculum_sha256']:
                 raise ValueError('curriculum fingerprint mismatch')
+            if manifest['settings']['curriculum'].get('schema',1)>=2 and not manifest.get('curriculum_quality_sha256'):
+                raise ValueError('Outline-first curriculum has no publication quality receipt')
+            if manifest.get('curriculum_quality_sha256') and _hash_file(path/'curriculum_quality.json')!=manifest['curriculum_quality_sha256']:
+                raise ValueError('Curriculum quality report fingerprint mismatch')
             rag_manifest=path/'index'/'manifest.json'
             if rag_manifest.exists() and _read(rag_manifest).get('_index_config')!=manifest['settings']['index']:
                 raise ValueError('Prepared index configuration differs from its artifact')
@@ -269,9 +273,15 @@ class SubjectPreparer:
                     curriculum=self.builder.build(subject=subject,documents=documents,version=pending['version'],
                         cache_namespace=pending['artifact_id'] if regenerate_curriculum else None,
                         progress=lambda update:record(**update))
+                    atomic_json(job/'curriculum_quality.json',self.builder.last_report)
                     CurriculumAgent.persist(curriculum,curriculum_path)
                 if (curriculum.subject,curriculum.curriculum_id,curriculum.version)!=(subject,subject,pending['version']):
                     raise ValueError('Curriculum identity mismatch')
+                quality=_read(job/'curriculum_quality.json')
+                if (quality['pipeline']!='outline_first_v2' or quality['policy']!=self.builder.policy.model_dump()
+                        or (quality['subject'],quality['version'])!=(subject,curriculum.version)):
+                    raise ValueError('Curriculum quality receipt differs from preparation policy')
+                record(curriculum_summary={key:quality[key] for key in ('pipeline','skills','topics','objectives','size_signal')})
                 record(phase='index')
                 index_dir=job/'index'
                 receipt=job/'index_receipt.json'
@@ -299,6 +309,11 @@ class SubjectPreparer:
                     source_characters=sum(len(d['text']) for d in documents),settings=settings,
                     curriculum_batches=state.get('total_batches',0),
                     curriculum_sha256=_hash_file(curriculum_path),index_files=inventory)
+                quality_path=job/'curriculum_quality.json'
+                if quality_path.exists():
+                    quality=_read(quality_path)
+                    manifest['curriculum_quality_sha256']=_hash_file(quality_path)
+                    manifest['curriculum_summary']={key:quality[key] for key in ('pipeline','skills','topics','objectives','size_signal')}
                 atomic_json(job/'manifest.json',manifest)
                 self.artifact(subject,pending['artifact_id'])
                 pointer=dict(artifact_id=pending['artifact_id'],version=curriculum.version)

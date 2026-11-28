@@ -68,13 +68,13 @@ builds an index or generates a curriculum. An absent version returns
 .venv/bin/python -m orchestration.prepare python --refresh
 ```
 
-Preparation freezes the full loaded sources, maps them in bounded requests, and
-checkpoints successful drafts by content/model/settings. There is no total subject
-character cap. Exact normalized skill names/objectives are consolidated
-deterministically; IDs and prerequisite references are remapped and the final
-graph is validated. This preserves the drafted objectives without putting all
-drafts into an oversized final model prompt. This is not semantic duplicate
-detection or a proof of educational completeness.
+Preparation freezes full sources, inventories their concepts in bounded requests,
+builds a global outline, and maps original source text to fixed course skill IDs.
+Semantic review, compact objective selection and coverage receipts prevent
+independent per-batch skill lists from multiplying the published map. Default
+policy targets 40 skills with an 80-skill publication guard; it never pads or
+silently truncates a course. See [outline-first planning](CURRICULUM_PLANNING.md)
+for scope/level settings, regeneration, quality reports and limitations.
 
 Prepared data lives in `data/prepared_subjects`: source snapshots, checkpoints,
 immutable per-version indexes/curricula and an atomically switched active pointer.

@@ -45,7 +45,14 @@ The model drafts the content. Deterministic validation enforces nonempty fields,
 
 IDs are stable within a persisted curriculum version. A fresh LLM build may change IDs or skill granularity; treat it as a new version and explicitly migrate learner progress later. No mastery thresholds or student-specific adaptation are invented here.
 
-Sources are caller-supplied. The low-level single-request `CurriculumAgent.build` accepts at most 100 chunks, 12,000 characters per chunk and 100,000 text characters per request. Large collections use `BatchedCurriculumBuilder` through explicit subject preparation: every document is partitioned into bounded requests, successful drafts are checkpointed, and canonical nodes/objectives/prerequisites are merged and validated locally. The whole subject has no character cap and is not silently truncated. See [persistent subject preparation](SUBJECT_PREPARATION.md). The merger combines exact normalized names/text; it does not claim general semantic duplicate detection or certify complete educational coverage.
+Sources are caller-supplied. The low-level single-request `CurriculumAgent.build` accepts at most 100 chunks, 12,000 characters per chunk and 100,000 text characters per request. Large collections use `BatchedCurriculumBuilder` through explicit subject preparation.
+Source-local inventories feed a global scoped outline; original sources map to
+fixed skill IDs with quoted evidence. Semantic review, objective consolidation,
+coverage decisions and policy limits guard publication. The whole subject has no
+character cap and is not silently truncated. See [outline-first curriculum
+planning](CURRICULUM_PLANNING.md) and [persistent subject preparation](SUBJECT_PREPARATION.md).
+The low-level `build` alone does not run this course-wide quality pipeline.
+
 
 `validate`, `persist`, `load` and `ordered_skills` validate graph integrity, including models mutated after construction. `persist` atomically publishes a JSON file and refuses to replace an existing path. Prefer separate version paths; `overwrite=True` explicitly replaces a file. `load` rejects unreadable/corrupt/invalid files. `CurriculumError` reports invalid inputs/graphs/files; `OpenRouterError` reports generation/provider failures.
 

@@ -8,22 +8,57 @@ from agents.contracts import Curriculum
 from agents.curriculum_batches import BatchedCurriculumBuilder
 
 
+class FixturePlanner:
+    """Deterministic planning double; production uses OpenRouter semantic planning."""
+    def __init__(self,agent):self.agent=agent;self.calls=[]
+
+    def request(self,phase,payload,schema):
+        from agents.curriculum_batches import normalized,identifier
+        self.calls.append((phase,payload))
+        if phase in ('outline','repair'):
+            skills={}
+            for topic in (payload.get('current_outline') or {}).get('topics',[]):
+                for skill in topic['skills']:skills[skill['id']]=skill
+            for concept in payload['concepts']:
+                sid=identifier('skill',normalized(concept['name']))
+                skills.setdefault(sid,dict(id=sid,name=concept['name'],ability=concept['ability'],prerequisites=[]))
+            # Carry source-local prerequisite relationships for graph regression tests.
+            for draft in self.agent.drafts:
+                for topic in draft.topics:
+                    local={s.id:identifier('skill',normalized(s.name)) for s in topic.skills}
+                    for skill in topic.skills:
+                        if local[skill.id] in skills:
+                            skills[local[skill.id]]['prerequisites']=sorted(set(skills[local[skill.id]]['prerequisites']) | {local[p] for p in skill.prerequisites})
+            return schema.model_validate(dict(topics=[dict(id='topic_basics',name='Basics',skills=list(skills.values()))]))
+        if phase in ('mapping','mapping_focus'):
+            skills=[s for t in payload['outline']['topics'] for s in t['skills'] if not payload.get('focus_skill_ids') or s['id'] in payload['focus_skill_ids']]
+            return schema.model_validate(dict(assignments=[dict(skill_id=s['id'],objective='Explain '+s['name'],chunk=c['chunk'],passage=0) for c in payload['sources'] for s in skills],
+                decisions=[dict(chunk=c['chunk'],scope='mapped',reason='Fixture source') for c in payload['sources']],proposals=[]))
+        if phase=='objectives':
+            return schema.model_validate(dict(skills=[dict(skill_id=s['skill_id'],objectives=s['candidates'][:payload['course_policy']['max_objectives_per_skill']]) for s in payload['skills']]))
+        return schema.model_validate(dict(appropriate_scope=True,assessable_skills=True,coherent_prerequisites=True,distinct_skills=True,issues=[]))
+
+
 class DraftAgent:
     def __init__(self):
         self.calls = []
         self.fail_at = None
+        self.drafts=[]
+        self.planner=FixturePlanner(self)
 
     def build(self, **kwargs):
         self.calls.append(kwargs)
         if self.fail_at == len(self.calls):
             raise RuntimeError('provider unavailable')
         refs = list({(c['source'], c.get('locator')) for c in kwargs['chunks']})
-        return Curriculum.model_validate({
+        result=Curriculum.model_validate({
             'curriculum_id': kwargs['curriculum_id'], 'subject': kwargs['subject'], 'version': 1,
             'topics': [{'id': 'topic', 'name': 'Basics', 'sources': [dict(source=s, locator=l) for s,l in refs],
                         'skills': [{'id': 'skill', 'name': 'Variables', 'prerequisites': [],
                                     'sources': [dict(source=s, locator=l) for s,l in refs],
                                     'objectives': [{'id': 'objective', 'text': 'Explain variables'}]}]}]})
+        self.drafts.append(result)
+        return result
 
 
 class BatchTests(unittest.TestCase):

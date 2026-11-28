@@ -44,6 +44,7 @@ data/sessions/
 data/curricula/
 data/prepared_subjects/
 data/preparation_acceptance/
+data/curriculum_outline_acceptance/
 *.sqlite3
 *.sqlite3-wal
 *.sqlite3-shm

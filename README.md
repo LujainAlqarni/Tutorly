@@ -6,6 +6,9 @@ Persistent chat context, summary-worker setup, memory tables and prompt budgets:
 Live agent/tool updates and backend stream handling:
 [Streaming progress guide](STREAMING_PROGRESS.md).
 
+Course scope, outline-first skill generation, quality reports and regeneration:
+[Curriculum planning guide](CURRICULUM_PLANNING.md).
+
 ## Session orchestration
 
 A persistent learning-session orchestrator is implemented under `orchestration/`.

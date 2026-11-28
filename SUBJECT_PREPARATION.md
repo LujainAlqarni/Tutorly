@@ -72,8 +72,9 @@ a process) without reading source documents or creating embeddings.
 The same learning session retains its conversation UUID, full bounded transcript,
 pending questions and presented option order, selected answers, completed results,
 and adaptive progress in the shared SQLite database. The recent model context is
-bounded to 20 messages/12,000 characters; older transcript rows remain persisted
-and available through the history repository. This is not unbounded prompt memory.
+selected through the budgeted ContextManager, with recent complete turns, older
+message recall and grounded summaries. Raw transcript rows remain persisted; see
+[context management](CONTEXT_MEMORY.md).
 
 A retry of a completed quiz returns the stored result/first rendered transcript,
 without another practice round or five more attempts. Reusing a completed chat
@@ -96,11 +97,12 @@ must retain the session ID; calling `start` again creates a new learning session
    require all supplied source references to be represented. Save it by input,
    builder schema, model/reasoning and request settings. A restart reuses valid
    completed checkpoints, including unchanged batches from earlier refreshes.
-6. Fold drafts locally into canonical topics/skills/objectives. Equal normalized
-   skill names and objective text merge; all drafted objective text and refs are
-   retained. References/IDs are remapped; dangling edges and cycles fail closed.
-   Reduction does not send an ever-growing list of all drafts to another model.
-   It is not a semantic equivalence detector or proof of educational completeness.
+6. Build one global outline from bounded source inventories, semantically review
+   it, and map original sources to its fixed skills. Consolidate objectives and
+   validate scope, size, evidence and prerequisites. A quality report records
+   source coverage and review results; failures preserve the old active version.
+   See [curriculum planning policy](CURRICULUM_PLANNING.md). The model-based review
+   does not prove perfect semantic deduplication or educational completeness.
 7. Build FAISS and BM25 from those SAME frozen documents in an unpublished version
    directory. No second source download occurs. A curriculum-only regeneration
    can copy an unchanged verified index; forced reindexing never deletes the
@@ -126,6 +128,7 @@ data/prepared_subjects/
     snapshots/<artifact-id>/
       sources.json
       curriculum.json
+      curriculum_quality.json
       index/...
       index_receipt.json
       manifest.json
