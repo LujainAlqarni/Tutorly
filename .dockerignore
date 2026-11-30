@@ -19,6 +19,8 @@
 !tests/
 !tests/**
 !data/
+!data/sample_subjects/
+!data/sample_subjects/**
 !data/sources/
 !data/sources/**
 !docker/

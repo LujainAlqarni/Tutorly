@@ -1,0 +1,48 @@
+"""The shipped sample is usable on a clean checkout without preparation."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from orchestration.preparation import SubjectPreparer
+from orchestration.sample_subjects import install_samples
+
+
+class SampleSubjectTests(unittest.TestCase):
+    def test_first_launch_installs_valid_course_without_provider_or_source_calls(self):
+        with TemporaryDirectory() as directory, patch('rag.config.DATA_DIR', Path(directory)), \
+                patch('requests.post', side_effect=AssertionError('No provider calls')), \
+                patch('rag.loader.load_subject_documents', side_effect=AssertionError('No sources')):
+            preparer = SubjectPreparer()
+            self.assertIn('python_1', preparer.available_subjects())
+            bundle = preparer.load('python_1')
+            self.assertEqual(bundle.curriculum.subject, 'python_1')
+            self.assertEqual(sum(len(t.skills) for t in bundle.curriculum.topics), 70)
+            self.assertEqual(preparer.status('python_1')['state'], 'ready')
+            self.assertTrue((bundle.index_dir / 'bm25_store.pkl').is_file())
+            self.assertTrue((Path(directory) / 'curricula/python_1/v1.json').is_file())
+
+    def test_concurrent_install_is_idempotent_and_preserves_user_data(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            def install(_):
+                install_samples(root / 'prepared', root / 'curricula')
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(install, range(4)))
+            pointer = root / 'prepared/python_1/active.json'
+            stamp = pointer.stat().st_mtime_ns
+            marker = root / 'prepared/python_1/user-note.txt'
+            marker.write_text('keep')
+            install(0)
+            self.assertEqual(pointer.stat().st_mtime_ns, stamp)
+            self.assertEqual(marker.read_text(), 'keep')
+
+    def test_incomplete_existing_subject_is_not_overwritten(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            subject = root / 'prepared/python_1'
+            subject.mkdir(parents=True)
+            (subject / 'status.json').write_text('{"state":"preparing"}')
+            install_samples(root / 'prepared', root / 'curricula')
+            self.assertFalse((subject / 'active.json').exists())

@@ -4,7 +4,7 @@ PYTHON ?= python3
 SUBJECT ?= python
 ARGS ?=
 
-.PHONY: help init frontend build up down restart logs ps prepare status test doctor smoke shell
+.PHONY: help init frontend build up down restart logs ps prepare status test doctor shell
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  make %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -44,9 +44,6 @@ test: init ## Run the existing offline regression suite inside the app image
 
 doctor: init ## Verify permissions, unchanged frontend, storage and native imports
 	$(COMPOSE) run --rm --no-deps app python docker/verify_runtime.py
-
-smoke: init ## Billable small-corpus preparation smoke test (explicit opt-in)
-	$(COMPOSE) run --rm --no-deps app python docker/smoke_prepare.py --allow-api
 
 shell: init ## Open a shell inside a one-off app container
 	$(COMPOSE) run --rm --no-deps app sh

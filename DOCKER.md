@@ -69,11 +69,13 @@ Use `make build` before `make test` or `make prepare` on a fresh clone if you
 have not run `make up`. `make help` lists all targets. `COMPOSE='docker compose
 -p tutorly-demo'` selects an isolated deployment with its own volumes.
 
-`make smoke` is an explicit, billable preparation test against a tiny generated
-Python corpus named `container_smoke`. It uses real curriculum model calls and
-real local indexing, preserves normal Python/ML subjects, and leaves the smoke
-subject available in the frontend for manual end-to-end verification. It does
-not establish that the full production source collection has been prepared.
+**Python 1** is bundled in the repository and installed automatically on first
+launch, including fresh Docker volumes. Its 70 skills and six-source search index
+are already prepared; there are no preparation API calls or source downloads.
+Normal quiz and tutor requests still use the configured model provider. Local
+embedding model weights may download on the first search on a new machine.
+Existing subjects and preparation jobs are preserved. The sample is available
+for native Streamlit starts as well as Docker Compose.
 
 ## Frontend packaging
 
@@ -129,10 +131,7 @@ Verified on 30 November 2026 using Docker Desktop with Linux ARM64 containers:
 - `make up` builds the image and waits until both services are healthy.
 - `make doctor` passes: UID 10001, writable shared volumes, unchanged frontend,
   CPU-only PyTorch, FAISS and Streamlit imports, no baked `.env` or Git history.
-- `make test` passes all 359 regression tests inside Docker (including preparation-job and frontend-state tests).
-- `make smoke` performs real model-backed preparation and local indexing of one
-  small source, publishing a course with 3 skills. A separate container with
-  networking disabled reloads that artifact successfully.
+- `make test` passes the regression suite inside Docker (including preparation-job and frontend-state tests).
 - Browser verification covers login, starting a prepared session, a verified
   five-question quiz, rejecting empty submissions, grading four correct answers
   as 4/5 (80%), live progress, streamed tutor follow-up, and generating the next
@@ -164,7 +163,7 @@ executed under Docker Desktop emulation on an Apple Silicon Mac. This tests
 Linux container packages and execution; it is not a test on a native Windows
 machine and does not verify a teammate's Docker Desktop or WSL configuration.
 
-The AMD64 image passed all 359 regression tests, non-root/storage/native-library
+The AMD64 image passed the regression suite, non-root/storage/native-library
 checks, frontend testing, real PyTorch matrix and FAISS vector operations, and
 real embedding, indexing, retrieval and cross-encoder reranking. Both Compose
 services became healthy. SQLite data survived container removal/recreation and

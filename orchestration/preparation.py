@@ -57,6 +57,9 @@ class SubjectPreparer:
         self.builder = BatchedCurriculumBuilder(self.agent, checkpoint_dir=self.artifacts/'checkpoints',
                                                 batch_chars=batch_chars, request_bytes=request_bytes,policy=curriculum_policy)
         self._verified = {}
+        if curriculum_dir is None and artifact_dir is None and subjects is None:
+            from .sample_subjects import install_samples
+            install_samples(self.artifacts, self.directory)
 
     def available_subjects(self):
         if self.subjects is not None:

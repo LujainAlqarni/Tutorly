@@ -1,0 +1,32 @@
+{
+    "https://docs.python.org/3.12/tutorial/classes.html": {
+        "source": "https://docs.python.org/3.12/tutorial/classes.html",
+        "hash": "d06c4dccefeface614bc31cde53da901660fbeed0729a13a3973ef6f6ba665b6"
+    },
+    "https://docs.python.org/3.12/tutorial/controlflow.html": {
+        "source": "https://docs.python.org/3.12/tutorial/controlflow.html",
+        "hash": "d35dfb40a9b5f8833d76c84e97b2246f74bbfd070faf11abaf7ea9b9130cbc09"
+    },
+    "https://docs.python.org/3.12/tutorial/datastructures.html": {
+        "source": "https://docs.python.org/3.12/tutorial/datastructures.html",
+        "hash": "473a83b0cf9d696176b9e0358bb2ff756221eb7a94ff8836cdabc1ba46a42174"
+    },
+    "https://docs.python.org/3.12/tutorial/errors.html": {
+        "source": "https://docs.python.org/3.12/tutorial/errors.html",
+        "hash": "cac2bb3b9538fbb86146c24647653b6c340c5326521825d7c5cc1e921954731a"
+    },
+    "https://docs.python.org/3.12/tutorial/inputoutput.html": {
+        "source": "https://docs.python.org/3.12/tutorial/inputoutput.html",
+        "hash": "80915346bf5cd01ed1db6abdcc2f2b312694c4dd5750bc5ca5708e9059c612c1"
+    },
+    "https://docs.python.org/3.12/tutorial/stdlib.html": {
+        "source": "https://docs.python.org/3.12/tutorial/stdlib.html",
+        "hash": "9cfecea40bb38832853cc7ebe848926174537e938fa58902303763cff948aad0"
+    },
+    "_index_config": "d36799f98096327cd3ec3072eb8e7bfebbc603ca18adbdffc8c0b2e6df153489",
+    "_index_profile": {
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "chunk_size": 400,
+        "chunk_overlap": 60
+    }
+}
