@@ -52,3 +52,6 @@ data/curriculum_outline_acceptance/
 data/tutorly.db
 data/tutorly.db-wal
 data/tutorly.db-shm
+
+# Generated verbatim frontend build context
+.docker/

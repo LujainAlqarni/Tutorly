@@ -1,0 +1,49 @@
+name: tutorly
+
+x-runtime: &runtime
+  image: tutorly-local:dev
+  build:
+    context: .
+    dockerfile: Dockerfile
+  init: true
+  env_file: .env
+  environment:
+    TUTORLY_DB: /var/lib/tutorly/tutorly.db
+    TUTORLY_DB_PATH: /var/lib/tutorly/tutorly.db
+    HF_HOME: /home/tutorly/.cache/huggingface
+    OMP_NUM_THREADS: "1"
+    MKL_NUM_THREADS: "1"
+    TOKENIZERS_PARALLELISM: "false"
+  volumes:
+    - runtime:/var/lib/tutorly
+    - prepared:/app/data/prepared_subjects
+    - curricula:/app/data/curricula
+    - indexes:/app/data/rag_stores
+    - models:/home/tutorly/.cache/huggingface
+  restart: unless-stopped
+  stop_grace_period: 30s
+
+services:
+  app:
+    <<: *runtime
+    ports:
+      - "127.0.0.1:${TUTORLY_PORT:-8501}:8501"
+  memory-worker:
+    <<: *runtime
+    command: ["python", "-m", "orchestration.memory_worker", "--database", "/var/lib/tutorly/tutorly.db", "--watch"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sqlite3; c=sqlite3.connect('file:/var/lib/tutorly/tutorly.db?mode=ro', uri=True, timeout=3); c.execute('SELECT 1 FROM conversation_memory_jobs LIMIT 1').fetchall(); c.close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  runtime:
+  prepared:
+  curricula:
+  indexes:
+  models:
