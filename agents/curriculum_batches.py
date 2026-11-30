@@ -9,7 +9,8 @@ import os
 from pathlib import Path
 import re
 import tempfile
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
 from .contracts import Curriculum, SourceRef
 from .curriculum_agent import CurriculumAgent, CurriculumError
@@ -57,7 +58,7 @@ def references(node):
 class BatchedCurriculumBuilder:
     SCHEMA = 2
 
-    def __init__(self, agent, *, checkpoint_dir, batch_chars=24000, request_bytes=96000, policy=None, planner=None):
+    def __init__(self, agent, *, checkpoint_dir, batch_chars=24000, request_bytes=96000, policy=None, planner=None, workers=None):
         if type(batch_chars) is not int or not 1 <= batch_chars <= 80000:
             raise ValueError('batch_chars must be in 1..80000')
         if type(request_bytes) is not int or not 4096 <= request_bytes <= 1000000:
@@ -66,10 +67,38 @@ class BatchedCurriculumBuilder:
         self.policy = CurriculumPolicy.model_validate(policy.model_dump() if hasattr(policy,"model_dump") else policy or {}).checked()
         self.planner = planner or getattr(agent,"planner",None) or OutlineAgent(agent.client)
         self._report = ContextVar('curriculum_quality_report',default=None)
+        workers = int(os.getenv("TUTORLY_PREPARATION_WORKERS", "4")) if workers is None else workers
+        if type(workers) is not int or not 1 <= workers <= 8:
+            raise ValueError("workers must be in 1..8")
+        self.workers = workers
         self.agent = agent
         self.directory = Path(checkpoint_dir)
         self.batch_chars = batch_chars
         self.request_bytes = request_bytes
+
+    def parallel_batches(self, function, batches, progress):
+        """Bound in-flight requests, report completions, return in source order.
+
+        Progress callbacks run on the caller thread. On failure, finish in-flight
+        work (which can checkpoint) but never submit the remaining collection.
+        """
+        results = [None] * len(batches)
+        with ThreadPoolExecutor(max_workers=self.workers) as pool:
+            pending = {}
+            next_index = 0
+            completed = 0
+            while next_index < len(batches) or pending:
+                while next_index < len(batches) and len(pending) < self.workers:
+                    future = pool.submit(copy_context().run, function, batches[next_index])
+                    pending[future] = next_index
+                    next_index += 1
+                done, _ = wait(pending, return_when=FIRST_COMPLETED)
+                for future in done:
+                    index = pending.pop(future)
+                    results[index] = future.result()
+                    completed += 1
+                    progress(completed, len(batches))
+        return results
 
     @property
     def last_report(self):

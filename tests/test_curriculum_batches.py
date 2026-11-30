@@ -67,7 +67,7 @@ class BatchTests(unittest.TestCase):
         self.path = Path(temp.name)
         self.agent = DraftAgent()
         self.builder = BatchedCurriculumBuilder(self.agent, checkpoint_dir=self.path,
-                                                batch_chars=12000, request_bytes=64000)
+                                                batch_chars=12000, request_bytes=64000, workers=1)
 
     def build(self, docs, **kwargs):
         return self.builder.build(subject='python', documents=docs, version=2, **kwargs)

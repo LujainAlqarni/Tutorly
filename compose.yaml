@@ -11,6 +11,8 @@ x-runtime: &runtime
     TUTORLY_DB: /var/lib/tutorly/tutorly.db
     TUTORLY_DB_PATH: /var/lib/tutorly/tutorly.db
     HF_HOME: /home/tutorly/.cache/huggingface
+    LLAMA_INDEX_CACHE_DIR: /home/tutorly/.cache/huggingface/llama_index
+    TIKTOKEN_CACHE_DIR: /home/tutorly/.cache/huggingface/tiktoken
     OMP_NUM_THREADS: "1"
     MKL_NUM_THREADS: "1"
     TOKENIZERS_PARALLELISM: "false"

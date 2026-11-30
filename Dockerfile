@@ -17,12 +17,16 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
     && pip install --no-cache-dir -r /tmp/requirements.txt \
     && pip check
 
+ENV LLAMA_INDEX_CACHE_DIR=/home/tutorly/.cache/huggingface/llama_index \
+    TIKTOKEN_CACHE_DIR=/home/tutorly/.cache/huggingface/tiktoken
+
 COPY --chown=tutorly:tutorly . /app/
-# Exported verbatim by make frontend; the repository's app.py is untouched.
+# Exported from the current checkout by make frontend.
 COPY --chown=tutorly:tutorly .docker/frontend/app.py /app/app.py
 COPY --chown=tutorly:tutorly .docker/frontend/config.toml /app/.streamlit/config.toml
 RUN mkdir -p /var/lib/tutorly /app/data/prepared_subjects /app/data/curricula \
-      /app/data/rag_stores /home/tutorly/.cache/huggingface \
+      /app/data/rag_stores /home/tutorly/.cache/huggingface/llama_index \
+      /home/tutorly/.cache/huggingface/tiktoken \
     && chown -R tutorly:tutorly /var/lib/tutorly /app/data /home/tutorly/.cache
 
 USER tutorly

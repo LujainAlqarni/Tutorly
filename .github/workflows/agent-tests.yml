@@ -30,8 +30,8 @@ jobs:
           tests.test_tutor_agent
           tests.test_staging_integration
           tests.test_workflow tests.test_streaming tests.test_preparation
-          tests.test_curriculum_batches tests.test_curriculum_outline tests.test_prepared_workflow
+          tests.test_curriculum_batches tests.test_preparation_concurrency tests.test_curriculum_outline tests.test_prepared_workflow
           tests.test_prepared_rag
           tests.test_context_memory tests.test_context_manager
           tests.test_memory_worker tests.test_context_integration tests.test_progress
-          tests.test_qa_evaluation tests.test_model_clients -v
+          tests.test_qa_evaluation tests.test_model_clients tests.test_preparation_jobs -v

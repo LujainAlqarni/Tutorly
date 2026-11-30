@@ -182,3 +182,20 @@ creating temporary indexes. The harness checks an offline fresh-process startup,
 pinned real retrieval and streamed tutoring. It writes a scoped report under
 `output/preparation_acceptance`; it does not claim that every production URL/PDF
 or future generated question has been certified.
+
+### Preparation throughput
+
+Inventory extraction and fixed-outline source mapping run with up to four requests
+in flight by default. Set `TUTORLY_PREPARATION_WORKERS` in the runtime environment
+(or `.env` for Docker Compose) to an integer from 1 to 8; use 1 for serial execution
+or lower the limit if the provider throttles requests. Global outline construction
+and review remain sequential because later calls depend on earlier results.
+Unique inventory concepts are consolidated across sources in groups of up to 48,
+shrinking each group when necessary to respect the request byte budget.
+
+Results are assembled in source order, and progress counts completed batches.
+Completed validated requests retain their atomic checkpoints on interruption or
+failure. Changing only the worker limit preserves checkpoint compatibility, so
+repeating preparation resumes existing work. Model and reasoning settings are
+unchanged. Concurrency reduces waiting time, not the amount of source coverage;
+provider rate limits and dependent planning calls still affect total duration.

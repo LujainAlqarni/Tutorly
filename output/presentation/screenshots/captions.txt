@@ -1,0 +1,18 @@
+Tutorly presentation screenshots — 29 November 2026
+
+01-welcome.png — Learner entry screen.
+02-home.png — Subject selection and learning flow.
+03-skill-map.png — Topic/skill map with practice states and next skill.
+04-interactive-quiz.png — Actual verified quiz with selected answers.
+05-learning-progress.png — Two quizzes, ten answers, 90% overall accuracy.
+06-quiz-results.png — Second quiz scored 5/5, explanations and adaptation.
+07-tutor-chat.png — Tutor follow-up with Python code examples.
+
+These are direct browser captures, without content retouching. Sara is a demo
+learner in an isolated test database. The underlying questions, grading and tutor
+responses were produced by the working app. Preparation uses the existing scoped
+six-source Python acceptance corpus (37 skills), not the full production URL list.
+Frontend: feature/streamlit-frontend at 3798ba2. Agents: staging at 2896ba0.
+
+All PNGs are 1600 pixels wide; skill-map and results images are 1200 pixels high,
+and the others are 1000 pixels high. Use original PNGs for the highest quality.

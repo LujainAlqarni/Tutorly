@@ -12,7 +12,7 @@ help: ## Show available commands
 init: ## Create .env from the example only when missing
 	@if test ! -f .env; then cp .env.example .env; echo "Created .env; configure a provider key before model requests."; fi
 
-frontend: ## Export the existing pinned frontend unchanged for the image
+frontend: ## Export the current frontend for the image
 	$(PYTHON) docker/export_frontend.py
 
 build: frontend ## Build the frontend/backend image

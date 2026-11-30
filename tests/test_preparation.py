@@ -252,6 +252,7 @@ class PreparationTests(unittest.TestCase):
     def test_killed_worker_resumes_completed_batch_in_new_process_state(self):
         script='''
 import os,sys
+os.environ["TUTORLY_PREPARATION_WORKERS"]="1"
 from pathlib import Path
 from orchestration.preparation import SubjectPreparer
 from tests.test_curriculum_batches import DraftAgent

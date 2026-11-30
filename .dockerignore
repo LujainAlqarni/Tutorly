@@ -35,6 +35,8 @@
 !Dockerfile
 !compose.yaml
 !app.py
+!.streamlit/
+!.streamlit/config.toml
 **/__pycache__
 **/*.pyc
 **/.DS_Store

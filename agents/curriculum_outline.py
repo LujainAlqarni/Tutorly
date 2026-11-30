@@ -232,8 +232,7 @@ def build_course(builder,*,subject,documents,version,progress=None,cache_namespa
         validate(result)
         return result
     # Source-local inventories are not published skills. Keep all originals for mapping/RAG.
-    drafts=[]
-    for i,chunks in enumerate(batches):
+    def inventory(chunks):
         request=builder._request(subject,chunks)
         key=digest(dict(phase='inventory',request=request,settings=builder.signature(),regeneration=cache_namespace))
         path=builder.directory/f'{key}.json'
@@ -247,22 +246,29 @@ def build_course(builder,*,subject,documents,version,progress=None,cache_namespa
                 raise CurriculumError('A source inventory is too granular; regenerate a concise inventory')
             atomic_json(path,dict(input_hash=key,curriculum=draft.model_dump(mode='json')))
         if sum(len(t.skills) for t in draft.topics)>64:raise CurriculumError('Inventory exceeds concept budget')
-        drafts.append(draft)
-        report('inventory',i+1,len(batches))
-    outline=None;seen_concepts=set()
-    for i,draft in enumerate(drafts):
-        concepts=[dict(name=s.name,ability=next((o.text for o in s.objectives if len(o.text)<=480),s.name))
-                  for t in draft.topics for s in t.skills]
-        fresh=[]
-        for concept in concepts:
-            key=(normalized(concept['name']),normalized(concept['ability']))
-            if key not in seen_concepts:fresh.append(concept);seen_concepts.add(key)
-        concepts=fresh
-        # Bound concept updates independently of source length and total collection size.
-        for offset in range(0,len(concepts),12):
-            outline=cached('outline',dict(base,current_outline=outline.model_dump() if outline else None,
-                concepts=concepts[offset:offset+12]),CourseOutline,lambda o:checked_outline(o,policy))
-        report('outline',i+1,len(drafts))
+        return draft
+    drafts=builder.parallel_batches(inventory,batches,lambda done,total:report('inventory',done,total))
+    outline=None;seen_concepts=set();concepts=[]
+    for draft in drafts:
+        for topic in draft.topics:
+            for skill in topic.skills:
+                concept=dict(name=skill.name,ability=next((o.text for o in skill.objectives if len(o.text)<=480),skill.name))
+                key=(normalized(concept['name']),normalized(concept['ability']))
+                if key not in seen_concepts:
+                    concepts.append(concept);seen_concepts.add(key)
+    # Consolidate across source batches before updating the dependent global outline.
+    # Shrink a group when metadata/schema/current outline need more request space.
+    offset=0
+    while offset<len(concepts):
+        count=min(48,len(concepts)-offset)
+        while True:
+            payload=dict(base,current_outline=outline.model_dump() if outline else None,
+                concepts=concepts[offset:offset+count])
+            if request_size('outline',payload,CourseOutline)<=builder.request_bytes or count==1:break
+            count=max(1,count//2)
+        outline=cached('outline',payload,CourseOutline,lambda o:checked_outline(o,policy))
+        offset+=count
+        report('outline',offset,len(concepts))
     review_history=[]
     def review_outline(outline):
         progress_key=digest(dict(phase='review_progress',initial_outline=outline.model_dump(),
@@ -330,11 +336,11 @@ def build_course(builder,*,subject,documents,version,progress=None,cache_namespa
                         raise CurriculumError('Source decision disagrees with mapped objectives')
             mapped=cached(phase,payload,SourceMapping,validate)
             return [(chunks,mapped)]
-        for i,chunks in enumerate(batches):
-            entries=map_chunks(chunks);mappings.extend(entries)
+        mapped_batches=builder.parallel_batches(map_chunks,batches,lambda done,total:report('mapping',done,total))
+        for entries in mapped_batches:
+            mappings.extend(entries)
             for source_chunks,mapping in entries:
                 proposals.extend(dict(name=p.name,ability=p.ability) for p in mapping.proposals)
-            report('mapping',i+1,len(batches))
         if not proposals:break
         if round_index:
             raise CurriculumError('Essential curriculum gaps remain after outline consolidation; publication requires review')

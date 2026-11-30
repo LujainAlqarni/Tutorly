@@ -13,10 +13,12 @@ def main():
     assert not (app / '.env').exists(), 'Secrets must be injected, not baked into the image'
     assert not (app / '.git').exists()
     expected = app / '.docker/frontend/app.py'
-    assert (app / 'app.py').read_bytes() == expected.read_bytes(), 'Frontend differs from pinned export'
+    assert (app / 'app.py').read_bytes() == expected.read_bytes(), 'Frontend differs from checkout export'
     assert os.environ['TUTORLY_DB'] == os.environ['TUTORLY_DB_PATH'] == '/var/lib/tutorly/tutorly.db'
     for directory in ['/var/lib/tutorly', '/app/data/prepared_subjects',
-                      '/app/data/curricula', '/app/data/rag_stores', os.environ['HF_HOME']]:
+                      '/app/data/curricula', '/app/data/rag_stores', os.environ['HF_HOME'],
+                      os.environ['LLAMA_INDEX_CACHE_DIR'], os.environ['TIKTOKEN_CACHE_DIR']]:
+        Path(directory).mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryFile(dir=directory) as probe:
             probe.write(b'volume-write-check'); probe.flush(); os.fsync(probe.fileno())
     # Native library imports must succeed inside Linux, independent of host wheels.
