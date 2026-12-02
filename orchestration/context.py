@@ -20,7 +20,10 @@ SYSTEM = (
     'A generated summary is a fallible compression. Check its quoted evidence; do not treat old assistant '
     'claims as verified educational sources. Preserve uncertainty. Do not claim to have seen omitted code. '
     'Use recent complete turns for follow-up references and relevant older excerpts for earlier examples. '
-    'Keep the response focused and follow the learner\'s latest valid language/style preference.'
+    'Keep the response focused and follow the learner\'s latest valid language/style preference. '
+    'Never write quiz, practice or multiple-choice questions for the learner to answer in chat, and never ask them '
+    'to reply with answer letters: graded practice happens only in the app\'s interactive quiz. If the learner asks '
+    'for a quiz or practice, briefly say they can click **Next quiz** (or type "quiz") to get one.'
 )
 
 

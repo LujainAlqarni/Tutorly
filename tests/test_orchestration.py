@@ -77,6 +77,23 @@ class IntegrationTests(unittest.TestCase):
         next_batch = self.orch.generate_batch(self.sid)
         self.assertEqual((next_batch.skill_id, next_batch.difficulty), ('lists','easy'))
 
+    def test_learner_can_choose_skill_to_practice(self):
+        # Adaptive selection would start with 'variables'; the learner picks 'lists' instead.
+        chosen = self.orch.generate_batch(self.sid, skill_id='lists')
+        self.assertEqual((chosen.skill_id, chosen.difficulty), ('lists', 'easy'))
+        self.orch.submit_batch(self.sid, chosen.batch_id, self.answers(chosen))
+        # A chosen skill keeps the difficulty the learner reached on it.
+        again = self.orch.generate_batch(self.sid, skill_id='lists')
+        self.assertEqual((again.skill_id, again.difficulty), ('lists', 'medium'))
+        self.orch.submit_batch(self.sid, again.batch_id, self.answers(again))
+        # Without a choice, adaptive selection still applies.
+        self.assertEqual(self.orch.generate_batch(self.sid).skill_id, 'variables')
+
+    def test_unknown_chosen_skill_is_rejected(self):
+        with self.assertRaises(OrchestrationError) as error:
+            self.orch.generate_batch(self.sid, skill_id='not_a_skill')
+        self.assertEqual(error.exception.code, 'UNKNOWN_SKILL')
+
     def test_private_answers_never_in_public_views(self):
         batch = self.orch.generate_batch(self.sid)
         for output in [batch.model_dump(), self.orch.get_session(self.sid).model_dump()]:

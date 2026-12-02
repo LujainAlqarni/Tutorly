@@ -92,10 +92,11 @@ class LearningWorkflow:
             lines.append(f'- **{label(skill)}:** {stats["correct"]}/{stats["total"]} correct ({stats["accuracy"]:.0%}).')
         return self._reply('progress','\n'.join(lines),session_id,cid)
 
-    def quiz(self, student_id, session_id):
+    def quiz(self, student_id, session_id, skill_id=None):
         cid=self._conversation(student_id,session_id)
         view=self.orchestrator.get_session(session_id)
-        batch=self.orchestrator.generate_batch(session_id)
+        batch=(self.orchestrator.generate_batch(session_id) if skill_id is None
+               else self.orchestrator.generate_batch(session_id,skill_id=skill_id))
         text=quiz_markdown(batch,skill_name=self._skill_name(session_id,batch.skill_id))
         text=self._pair(student_id,cid,'quiz:'+batch.batch_id,'Request a quiz.',text)
         return self._reply('quiz',text,session_id,cid,request_id=batch.batch_id,batch=batch)
@@ -123,8 +124,8 @@ class LearningWorkflow:
     def stream_start(self, student_id, subject, **kwargs):
         yield from self._stream_ready('preparing_subject',lambda:self.start(student_id,subject,**kwargs))
 
-    def stream_quiz(self, student_id, session_id):
-        yield from self._stream_ready('preparing_verified_quiz',lambda:self.quiz(student_id,session_id))
+    def stream_quiz(self, student_id, session_id, skill_id=None):
+        yield from self._stream_ready('preparing_verified_quiz',lambda:self.quiz(student_id,session_id,skill_id=skill_id))
 
     def stream_submit(self, student_id, session_id, batch_id, answers):
         yield from self._stream_ready('grading_and_tutoring',lambda:self.submit(student_id,session_id,batch_id,answers))

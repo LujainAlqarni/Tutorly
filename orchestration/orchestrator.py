@@ -104,12 +104,20 @@ class LearningOrchestrator:
         return self.retriever.retrieve(record.curriculum.subject, query)
 
     @traced('generate_batch')
-    def generate_batch(self, session_id):
+    def generate_batch(self, session_id, skill_id=None):
+        """Generate the next quiz. A learner-chosen skill_id overrides adaptive selection for this quiz only,
+        at the difficulty the learner has reached on that skill."""
         version, record = self._read(session_id)
         if record.pending:
             return self._batch_view(record.pending)
+        if skill_id is not None and skill_id not in {s.id for t in record.curriculum.topics for s in t.skills}:
+            raise OrchestrationError('adaptation', 'UNKNOWN_SKILL', 'That skill is not part of this course')
         try:
-            skill_id, difficulty = self._execute('adaptation', 'select_skill', lambda: self.assessment.select(record.progress, record.curriculum))
+            if skill_id is None:
+                skill_id, difficulty = self._execute('adaptation', 'select_skill', lambda: self.assessment.select(record.progress, record.curriculum))
+            else:
+                level = (record.progress.get('difficulty_by_skill') or {}).get(skill_id, 'easy')
+                difficulty = getattr(level, 'value', level)
             skills = {s.id: s for t in record.curriculum.topics for s in t.skills}
             skill = skills[skill_id]
             if difficulty not in ('easy', 'medium', 'hard'):

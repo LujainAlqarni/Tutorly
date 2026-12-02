@@ -627,7 +627,8 @@ if action:
     with st.chat_message("assistant", avatar=AVATARS["assistant"]):
         html_block('<span class="from-assistant"></span>')
         if kind == "quiz":
-            events = workflow.stream_quiz(ss.student_id, sid)
+            chosen = action[1] if len(action) > 1 else None
+            events = workflow.stream_quiz(ss.student_id, sid, skill_id=chosen)
         elif kind == "submit":
             events = workflow.stream_submit(ss.student_id, sid, action[1], action[2])
         else:
@@ -665,14 +666,41 @@ if pending:
     html_block('<div class="note soft">Tutor chat unlocks after you submit, so the answers stay a surprise.</div>')
 else:
     st.write("")
-    if st.button("Take a quiz" if view.completed_batches == 0 else "Next quiz", type="primary",
-                 icon=":material/quiz:"):
-        ss.pending_action = ("quiz",)
-        st.rerun()
+    # Learners can follow the adaptive recommendation or pick any skill to practice.
+    skill_options = [None] + [s.id for t in record.curriculum.topics for s in t.skills]
+    skill_labels = {s.id: f"{t.name} · {s.name}" + (f"  ({perf[s.id]['accuracy']:.0%})" if perf.get(s.id, {}).get("total") else "")
+                    for t in record.curriculum.topics for s in t.skills}
+    pick_col, button_col = st.columns([3, 1], vertical_alignment="bottom")
+    with pick_col:
+        chosen_skill = st.selectbox(
+            "Practice", skill_options, key=f"practice-skill-{sid}",
+            format_func=lambda k: "Recommended for you (adaptive)" if k is None else skill_labels[k],
+            help="Pick any skill to practice, or let Tutorly choose the next one for you.")
+    with button_col:
+        label = ("Take a quiz" if view.completed_batches == 0 else "Next quiz") if chosen_skill is None else "Practice skill"
+        if st.button(label, type="primary", icon=":material/quiz:", use_container_width=True):
+            ss.pending_action = ("quiz", chosen_skill)
+            st.rerun()
+
+QUIZ_REQUEST = re.compile(
+    r"\b(quiz me|test me|(give|start|take|try|do|want|run|have)\b.{0,40}\b(quiz|practice|test|round|questions)"
+    r"|another (quiz|round|practice|set)|practice (round|questions?|quiz|test|session)"
+    r"|more (practice|questions)|next quiz)\b")
+
+
+def wants_quiz(text):
+    """Requests for practice open the real, clickable quiz instead of a text quiz written by the tutor."""
+    command = text.strip().casefold()
+    if command in ("quiz", "next", "next quiz", "practice"):
+        return True
+    # Questions *about* a quiz ("why was question 3 wrong?") stay with the tutor.
+    if re.search(r"\b(why|explain|what does|how come)\b|\bquestion \d", command):
+        return False
+    return bool(QUIZ_REQUEST.search(command))
+
 
 prompt = st.chat_input("Finish the quiz to chat with the tutor" if pending else "Ask the tutor a question…",
                        disabled=bool(pending))
 if prompt and prompt.strip():
-    command = prompt.strip().casefold()
-    ss.pending_action = ("quiz",) if command in ("quiz", "next", "next quiz") else ("chat", prompt.strip(), str(uuid4()))
+    ss.pending_action = ("quiz",) if wants_quiz(prompt) else ("chat", prompt.strip(), str(uuid4()))
     st.rerun()
