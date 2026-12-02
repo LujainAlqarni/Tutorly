@@ -157,6 +157,8 @@ MIGRATIONS = [
     ("skill_progress", "rounds", "INTEGER NOT NULL DEFAULT 0"),
     ("messages", "turn_state", "TEXT NOT NULL DEFAULT 'complete' CHECK(turn_state IN ('pending','complete','interrupted'))"),
     ("messages", "reply_to_id", "TEXT REFERENCES messages(message_id)"),
+    # NULL for learners created before passwords; they set one on their first sign-in.
+    ("students", "password_hash", "TEXT"),
 ]
 
 

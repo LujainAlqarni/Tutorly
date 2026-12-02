@@ -5,7 +5,8 @@ Run with:  streamlit run app.py
 A thin client over ``LearningWorkflow``: it streams the workflow's typed events,
 renders Markdown replies, and shows live agent/tool progress. Subjects can be
 prepared from the sidebar or with ``python -m orchestration.prepare <subject>``.
-The learner name is a local lookup, not authentication.
+Learners sign in with a name and password (salted PBKDF2 hashes in SQLite);
+learners created before passwords set one on their first sign-in.
 """
 import html
 import os
@@ -415,16 +416,34 @@ if ss.student_id is None:
       </div>""")
     left, mid, right = st.columns([1, 3, 1])
     with mid:
-        with st.form("signin", border=True):
-            name = st.text_input("What should we call you?", placeholder="Your name")
-            submitted = st.form_submit_button("Get started", type="primary", use_container_width=True)
-            st.caption("Your name keeps your sessions together on this computer. It isn't a password.")
-        if submitted:
+        sign_in_tab, sign_up_tab = st.tabs(["Sign in", "Create account"])
+        attempt = None
+        with sign_in_tab:
+            with st.form("signin", border=True):
+                name = st.text_input("Name", placeholder="Your name", key="signin-name")
+                password = st.text_input("Password", type="password", key="signin-password")
+                if st.form_submit_button("Sign in", type="primary", use_container_width=True):
+                    attempt = (workflow.sign_in, name, password)
+                st.caption("Already used Tutorly before passwords? Sign in with your name and choose a password; "
+                           "your sessions and progress are kept.")
+        with sign_up_tab:
+            with st.form("signup", border=True):
+                new_name = st.text_input("Name", placeholder="Your name", key="signup-name")
+                new_password = st.text_input("Password", type="password", key="signup-password",
+                                             help="At least 8 characters.")
+                confirm = st.text_input("Confirm password", type="password", key="signup-confirm")
+                if st.form_submit_button("Create account", type="primary", use_container_width=True):
+                    attempt = (workflow.sign_up, new_name, new_password) if new_password == confirm else "mismatch"
+        if attempt == "mismatch":
+            st.error("The passwords don't match.")
+        elif attempt:
+            action, entered_name, entered_password = attempt
             try:
-                ss.student_id = workflow.register_student(name)
-                ss.student_name = name.strip()
+                ss.student_id, claimed = action(entered_name, entered_password)
+                ss.student_name = entered_name.strip()
+                ss.auth_notice = "Password set. You'll need it to sign in from now on." if claimed else None
                 st.rerun()
-            except ValueError as exc:
+            except ValueError as exc:  # AuthError subclasses ValueError and carries a learner-safe message
                 st.error(str(exc))
     html_block("""<div class="pills"><span class="pill">Verified questions</span>
       <span class="pill">Adaptive difficulty</span><span class="pill">Source-grounded tutor</span></div>""")
@@ -451,8 +470,11 @@ with st.sidebar:
       <div class="brand"><div class="brand-mark">T</div><div class="brand-name">Tutorly</div></div>
       <div class="user-chip"><div class="avatar">{initial}</div>
         <div><div class="who">{esc(ss.student_name)}</div><div class="sub">Learner</div></div></div>""")
-    if st.button("Switch learner", type="tertiary", icon=":material/swap_horiz:"):
-        for key in ("student_id", "session_id", "pending_action", "last_error"):
+    if ss.get("auth_notice"):
+        st.success(ss.auth_notice)
+        ss.auth_notice = None
+    if st.button("Sign out", type="tertiary", icon=":material/logout:"):
+        for key in ("student_id", "session_id", "pending_action", "last_error", "auth_notice"):
             ss[key] = None
         st.rerun()
 

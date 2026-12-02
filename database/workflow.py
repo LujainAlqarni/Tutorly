@@ -3,6 +3,13 @@ from uuid import uuid4
 from .connection import get_connection
 from .history import HistoryRepository
 from .context_memory import enqueue_memory_job
+from .auth import AuthError, check_password_rules, hash_password, verify_password
+
+
+def _clean_name(name):
+    if not isinstance(name, str) or not name.strip() or len(name) > 256:
+        raise AuthError('Enter your name')
+    return name.strip()
 
 
 class WorkflowRepository:
@@ -17,6 +24,45 @@ class WorkflowRepository:
             conn.execute('BEGIN IMMEDIATE')
             row=conn.execute('SELECT student_id FROM students WHERE lower(name)=lower(?) ORDER BY student_id',(name.strip(),)).fetchone()
             return row[0] if row else conn.execute('INSERT INTO students(name) VALUES(?)',(name.strip(),)).lastrowid
+
+    def _find_student(self, conn, name):
+        return conn.execute('SELECT student_id, password_hash FROM students WHERE lower(name)=lower(?) '
+                            'ORDER BY student_id', (name,)).fetchone()
+
+    def sign_up(self, name, password):
+        """Create an account. An existing learner without a password is claimed (keeps all their data).
+
+        Returns (student_id, claimed)."""
+        name = _clean_name(name)
+        check_password_rules(password)
+        password_hash = hash_password(password)
+        with get_connection(self.path) as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = self._find_student(conn, name)
+            if row is None:
+                return conn.execute('INSERT INTO students(name, password_hash) VALUES(?,?)',
+                                    (name, password_hash)).lastrowid, False
+            if row['password_hash']:
+                raise AuthError('That name is already taken. Sign in, or choose another name.')
+            conn.execute('UPDATE students SET password_hash=? WHERE student_id=?', (password_hash, row['student_id']))
+            return row['student_id'], True
+
+    def sign_in(self, name, password):
+        """Check a name and password. A learner from before passwords sets theirs on first sign-in.
+
+        Returns (student_id, claimed)."""
+        name = _clean_name(name)
+        if not isinstance(password, str) or not password:
+            raise AuthError('Enter your password')
+        with get_connection(self.path) as conn:
+            row = self._find_student(conn, name)
+        if row is None:
+            raise AuthError('Wrong name or password')
+        if not row['password_hash']:
+            return self.sign_up(name, password)
+        if not verify_password(password, row['password_hash']):
+            raise AuthError('Wrong name or password')
+        return row['student_id'], False
 
     def require_student(self, student_id):
         if type(student_id) is not int or student_id<1:

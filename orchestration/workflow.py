@@ -37,7 +37,16 @@ class LearningWorkflow:
                             history=self.orchestrator.history).drain(max_jobs=max_jobs)
 
     def register_student(self, name):
+        """Name-only lookup for local tools and tests; the app uses sign_in/sign_up."""
         return self.repository.student(name)
+
+    def sign_up(self, name, password):
+        """Create an account (or claim a learner from before passwords). Returns (student_id, claimed)."""
+        return self.repository.sign_up(name, password)
+
+    def sign_in(self, name, password):
+        """Returns (student_id, claimed); raises database.auth.AuthError with a learner-safe message."""
+        return self.repository.sign_in(name, password)
 
     def prepare_subject(self, subject, **kwargs):
         with progress_step('curriculum','prepare_subject'):
