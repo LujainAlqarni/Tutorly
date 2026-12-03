@@ -1,0 +1,1150 @@
+{
+  "schema_version": 1,
+  "curriculum_id": "ml_1",
+  "version": 1,
+  "subject": "ml_1",
+  "topics": [
+    {
+      "id": "pandas_analysis",
+      "name": "Pandas Data Analysis",
+      "skills": [
+        {
+          "id": "represent_tabular_data",
+          "name": "Represent tabular data",
+          "objectives": [
+            {
+              "id": "objective_represent_tabular_data_distinguish_an_indexed_se_23b09dc5965e",
+              "text": "Distinguish an indexed Series from a two-dimensional DataFrame."
+            },
+            {
+              "id": "objective_represent_tabular_data_relate_dataframe_rows_to__b4dbd94765ee",
+              "text": "Relate DataFrame rows to observations and columns to features."
+            },
+            {
+              "id": "objective_represent_tabular_data_distinguish_a_feature_dat_038a1e0cede2",
+              "text": "Distinguish a feature DataFrame from Series used to hold a target or other column."
+            }
+          ],
+          "prerequisites": [],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "load_inspect_dataframe",
+          "name": "Load and inspect a DataFrame",
+          "objectives": [
+            {
+              "id": "objective_load_inspect_dataframe_load_a_tabular_file_into__81d8fb38f19d",
+              "text": "Load a tabular file into a DataFrame and inspect sample rows."
+            },
+            {
+              "id": "objective_load_inspect_dataframe_inspect_a_dataframe_s_dim_bef622d66d50",
+              "text": "Inspect a DataFrame’s dimensions and column names."
+            },
+            {
+              "id": "objective_load_inspect_dataframe_inspect_feature_data_type_7be14373af39",
+              "text": "Inspect feature data types and per-column non-null counts."
+            },
+            {
+              "id": "objective_load_inspect_dataframe_use_row_and_non_null_coun_1eef69513f71",
+              "text": "Use row and non-null counts to identify missing values."
+            },
+            {
+              "id": "objective_load_inspect_dataframe_classify_columns_as_quant_e9f74677ecd9",
+              "text": "Classify columns as quantitative, categorical, binary, or ordinal from their descriptions."
+            }
+          ],
+          "prerequisites": [
+            "represent_tabular_data"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "summarize_dataframe",
+          "name": "Summarize DataFrame features",
+          "objectives": [
+            {
+              "id": "objective_summarize_dataframe_use_descriptive_statistics_t_5aa91feb37b0",
+              "text": "Use descriptive statistics to examine numerical features, including spread and quartiles."
+            },
+            {
+              "id": "objective_summarize_dataframe_summarize_categorical_featur_ac026f648628",
+              "text": "Summarize categorical features using counts and common-category statistics."
+            },
+            {
+              "id": "objective_summarize_dataframe_use_grouped_descriptive_stat_9fad4ee472f2",
+              "text": "Use grouped descriptive statistics to examine numerical features, including their means, spread, and ranges."
+            }
+          ],
+          "prerequisites": [
+            "load_inspect_dataframe"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "select_filter_sort_data",
+          "name": "Select, filter, and sort data",
+          "objectives": [
+            {
+              "id": "objective_select_filter_sort_data_sort_rows_by_a_feature_v_10706a7861e6",
+              "text": "Sort rows by a feature value, including in descending order."
+            },
+            {
+              "id": "objective_select_filter_sort_data_sort_rows_using_multiple_6e54b246d7bb",
+              "text": "Sort rows using multiple feature values and sort directions."
+            },
+            {
+              "id": "objective_select_filter_sort_data_filter_observations_with_5af934c8d755",
+              "text": "Filter observations with Boolean conditions and select rows or columns by label or position."
+            }
+          ],
+          "prerequisites": [
+            "load_inspect_dataframe"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "transform_and_create_features",
+          "name": "Transform values and create features",
+          "objectives": [
+            {
+              "id": "objective_transform_and_create_features_recode_categorical_897c9c0a8d62",
+              "text": "Recode categorical values by mapping existing values to new representations."
+            },
+            {
+              "id": "objective_transform_and_create_features_create_a_numerical_8ebd7fdea573",
+              "text": "Create a numerical feature by combining existing columns with arithmetic."
+            },
+            {
+              "id": "objective_transform_and_create_features_create_a_binary_in_efd8c1dfbebc",
+              "text": "Create a binary indicator from a threshold condition and combine conditions to form a derived feature."
+            }
+          ],
+          "prerequisites": [
+            "select_filter_sort_data"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "group_and_cross_tabulate_categories",
+          "name": "Group and cross-tabulate data",
+          "objectives": [
+            {
+              "id": "objective_group_and_cross_tabulate_categories_group_observ_fe7f597b75a6",
+              "text": "Group observations by category and apply aggregation functions to selected features."
+            },
+            {
+              "id": "objective_group_and_cross_tabulate_categories_cross_tabula_a45ec1c19d86",
+              "text": "Cross-tabulate categories to compare their joint counts or proportions."
+            },
+            {
+              "id": "objective_group_and_cross_tabulate_categories_group_by_a_c_1293bc7b428a",
+              "text": "Group by a category, calculate a target rate, and sort groups by that rate."
+            }
+          ],
+          "prerequisites": [
+            "select_filter_sort_data"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "data_visualization",
+      "name": "Data Visualization",
+      "skills": [
+        {
+          "id": "visualize_quantitative_distributions",
+          "name": "Visualize quantitative distributions",
+          "objectives": [
+            {
+              "id": "objective_visualize_quantitative_distributions_use_histogr_fa278373cf31",
+              "text": "Use histograms to inspect numerical distributions and recognize skew."
+            },
+            {
+              "id": "objective_visualize_quantitative_distributions_interpret_b_a29e081fa88b",
+              "text": "Interpret box plots using quartiles, the median, whiskers, and outliers."
+            },
+            {
+              "id": "objective_visualize_quantitative_distributions_plot_and_co_1f8336e77c4b",
+              "text": "Plot and compare a numerical feature’s histograms across groups to inspect distribution differences."
+            }
+          ],
+          "prerequisites": [
+            "load_inspect_dataframe"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "compare_quantitative_features",
+          "name": "Visualize quantitative relationships",
+          "objectives": [
+            {
+              "id": "objective_compare_quantitative_features_use_correlations_a_249857d24029",
+              "text": "Use correlations and a heatmap to examine relationships among numerical features."
+            },
+            {
+              "id": "objective_compare_quantitative_features_use_scatter_plots__934dfff52071",
+              "text": "Use scatter plots to examine relationships between two numerical features."
+            },
+            {
+              "id": "objective_compare_quantitative_features_compare_numerical__5f3c6c24a421",
+              "text": "Compare numerical feature distributions across target groups with grouped plots."
+            },
+            {
+              "id": "objective_compare_quantitative_features_use_a_scatter_plot_0af78c9af981",
+              "text": "Use a scatter plot of numerical features, colored by class, to compare groups."
+            }
+          ],
+          "prerequisites": [
+            "load_inspect_dataframe"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "inspect_categorical_patterns",
+          "name": "Visualize categorical patterns",
+          "objectives": [
+            {
+              "id": "objective_inspect_categorical_patterns_use_category_propor_5b82709af9ed",
+              "text": "Use category proportions to recognize an imbalanced target distribution."
+            },
+            {
+              "id": "objective_inspect_categorical_patterns_use_grouped_count_p_04c9841fb5a7",
+              "text": "Use grouped count plots to compare category frequencies and examine patterns associated with a target class."
+            }
+          ],
+          "prerequisites": [
+            "load_inspect_dataframe"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "machine_learning_workflow",
+      "name": "Machine Learning Workflow",
+      "skills": [
+        {
+          "id": "formulate_supervised_learning_problems",
+          "name": "Frame a supervised-learning problem",
+          "objectives": [
+            {
+              "id": "objective_formulate_supervised_learning_problems_identify__d7994e7537db",
+              "text": "Identify observations, input features, and a known target in a supervised-learning problem."
+            },
+            {
+              "id": "objective_formulate_supervised_learning_problems_choose_a__172d2d801e5a",
+              "text": "Choose a performance measure for evaluating a supervised-learning task."
+            },
+            {
+              "id": "objective_formulate_supervised_learning_problems_relate_ho_f07e6c5efd03",
+              "text": "Relate holdout accuracy to evaluating predictions on unseen observations."
+            }
+          ],
+          "prerequisites": [],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "establish_majority_class_baseline",
+          "name": "Establish a majority-class baseline",
+          "objectives": [
+            {
+              "id": "objective_establish_majority_class_baseline_estimate_class_b407bdd7b15e",
+              "text": "Estimate classification accuracy by predicting the most frequent target class for every observation."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems",
+            "inspect_categorical_patterns"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "prepare_model_inputs",
+          "name": "Prepare model inputs",
+          "objectives": [
+            {
+              "id": "objective_prepare_model_inputs_separate_the_feature_matrix_30b68c8c8d6d",
+              "text": "Separate the feature matrix from the target before splitting data or fitting models."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems",
+            "select_filter_sort_data"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "assess_with_holdout_validation",
+          "name": "Assess models with holdout validation",
+          "objectives": [
+            {
+              "id": "objective_assess_with_holdout_validation_reserve_a_holdout_96d27c603e20",
+              "text": "Reserve a holdout set for final evaluation after fitting and tuning on training data."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "apply_k_fold_cross_validation",
+          "name": "Apply k-fold cross-validation",
+          "objectives": [
+            {
+              "id": "objective_apply_k_fold_cross_validation_explain_how_each_f_2d0b5fa2e53b",
+              "text": "Explain how each fold serves as an evaluation subset while the others are used for training."
+            },
+            {
+              "id": "objective_apply_k_fold_cross_validation_use_5_fold_cross_v_619b5f810086",
+              "text": "Use 5-fold cross-validation to estimate model performance on the training partition."
+            }
+          ],
+          "prerequisites": [
+            "assess_with_holdout_validation"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "tune_parameters_with_cross_validation",
+          "name": "Tune parameters with cross-validation",
+          "objectives": [
+            {
+              "id": "objective_tune_parameters_with_cross_validation_use_cross__95c924e511ab",
+              "text": "Use cross-validation to assess model parameters and compare configurations."
+            },
+            {
+              "id": "objective_tune_parameters_with_cross_validation_compare_tr_0cb8f17f60ac",
+              "text": "Compare tree and k-NN parameter settings with cross-validation, keeping the holdout set for final assessment."
+            }
+          ],
+          "prerequisites": [
+            "apply_k_fold_cross_validation"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "prevent_preprocessing_leakage",
+          "name": "Prevent preprocessing leakage",
+          "objectives": [
+            {
+              "id": "objective_prevent_preprocessing_leakage_fit_scaling_on_tra_e0835bdbeb31",
+              "text": "Fit scaling on training data and apply the fitted transformation to holdout data; include scaling in the cross-validation pipeline."
+            }
+          ],
+          "prerequisites": [
+            "prepare_model_inputs",
+            "assess_with_holdout_validation"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "decision_trees",
+      "name": "Decision Trees",
+      "skills": [
+        {
+          "id": "interpret_decision_tree",
+          "name": "Interpret decision trees",
+          "objectives": [
+            {
+              "id": "objective_interpret_decision_tree_explain_how_feature_base_3c62937c08e5",
+              "text": "Explain how feature-based rules route observations through a tree to a predicted category."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "measure_tree_impurity",
+          "name": "Measure classification impurity",
+          "objectives": [
+            {
+              "id": "objective_measure_tree_impurity_explain_entropy_and_gini_i_4706b0fcde81",
+              "text": "Explain entropy and Gini impurity as measures of class uncertainty used to assess splits."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "choose_greedy_tree_splits",
+          "name": "Choose greedy tree splits",
+          "objectives": [
+            {
+              "id": "objective_choose_greedy_tree_splits_explain_how_greedy_tre_dd84c1ac1859",
+              "text": "Explain how greedy tree growth chooses the split with the greatest information gain."
+            },
+            {
+              "id": "objective_choose_greedy_tree_splits_recognize_a_numerical__609a623ad9c5",
+              "text": "Recognize a numerical split as a threshold that divides observations into groups."
+            }
+          ],
+          "prerequisites": [
+            "measure_tree_impurity"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "explain_tree_overfitting",
+          "name": "Explain tree overfitting",
+          "objectives": [
+            {
+              "id": "objective_explain_tree_overfitting_explain_why_very_deep_t_4cd6ed2667e8",
+              "text": "Explain why very deep trees can fit training-specific patterns and generalize poorly."
+            },
+            {
+              "id": "objective_explain_tree_overfitting_describe_depth_limits_m_38f8840eb8d9",
+              "text": "Describe depth limits, minimum leaf sizes, and pruning as ways to control tree growth."
+            }
+          ],
+          "prerequisites": [
+            "choose_greedy_tree_splits"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "explain_regression_tree_splits",
+          "name": "Explain regression-tree splits",
+          "objectives": [
+            {
+              "id": "objective_explain_regression_tree_splits_explain_how_reduc_9e2de5ba5c85",
+              "text": "Explain how reducing target variance favors leaves with similar numerical target values."
+            }
+          ],
+          "prerequisites": [
+            "choose_greedy_tree_splits"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "nearest_neighbors",
+      "name": "Nearest-Neighbor Methods",
+      "skills": [
+        {
+          "id": "explain_knn_prediction",
+          "name": "Explain nearest-neighbor prediction",
+          "objectives": [
+            {
+              "id": "objective_explain_knn_prediction_explain_how_nearby_traini_99a58699e042",
+              "text": "Explain how nearby training examples determine classification or regression predictions."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "configure_knn",
+          "name": "Configure a k-NN model",
+          "objectives": [
+            {
+              "id": "objective_configure_knn_explain_how_neighbor_count_distanc_294f354f5943",
+              "text": "Explain how neighbor count, distance metric, and neighbor weights affect predictions."
+            }
+          ],
+          "prerequisites": [
+            "explain_knn_prediction"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "scale_features_for_knn",
+          "name": "Scale features for k-NN",
+          "objectives": [
+            {
+              "id": "objective_scale_features_for_knn_explain_why_feature_scale_fbbfe0d45342",
+              "text": "Explain why feature scale can distort distance calculations and why k-NN inputs need scaling."
+            },
+            {
+              "id": "objective_scale_features_for_knn_scale_features_for_k_nn_b_e02cf7c0974f",
+              "text": "Scale features for k-NN by fitting the scaler on training data and applying it consistently to holdout data."
+            }
+          ],
+          "prerequisites": [
+            "configure_knn",
+            "prevent_preprocessing_leakage"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "linear_regression",
+      "name": "Linear Regression",
+      "skills": [
+        {
+          "id": "specify_linear_regression_model",
+          "name": "Specify a linear regression model",
+          "objectives": [
+            {
+              "id": "objective_specify_linear_regression_model_express_a_linear_1fbf4bfa0db6",
+              "text": "Express a linear regression model using an intercept and feature weights."
+            },
+            {
+              "id": "objective_specify_linear_regression_model_write_the_linear_cc3f6a264f99",
+              "text": "Write the linear model in matrix form and identify its weights, feature matrix, and target."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "fit_ordinary_least_squares",
+          "name": "Fit ordinary least squares",
+          "objectives": [
+            {
+              "id": "objective_fit_ordinary_least_squares_describe_ordinary_lea_f0d8e143a4a5",
+              "text": "Describe ordinary least squares as minimizing mean squared prediction error."
+            }
+          ],
+          "prerequisites": [
+            "specify_linear_regression_model"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "interpret_linear_regression_coefficients",
+          "name": "Interpret linear regression coefficients",
+          "objectives": [
+            {
+              "id": "objective_interpret_linear_regression_coefficients_disting_e61f668c0bee",
+              "text": "Distinguish the intercept from feature weights in a linear model and use the equation to calculate a prediction from feature values."
+            }
+          ],
+          "prerequisites": [
+            "fit_ordinary_least_squares"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "explain_multicollinearity_and_ridge",
+          "name": "Explain multicollinearity and ridge regularization",
+          "objectives": [
+            {
+              "id": "objective_explain_multicollinearity_and_ridge_explain_how__51a3f14c6014",
+              "text": "Explain how strongly correlated features can make coefficient estimates unstable."
+            },
+            {
+              "id": "objective_explain_multicollinearity_and_ridge_explain_how__6f9370d20c6f",
+              "text": "Explain how ridge regularization shrinks coefficients and trades increased bias for reduced variance."
+            }
+          ],
+          "prerequisites": [
+            "fit_ordinary_least_squares"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "bias_variance",
+      "name": "Bias and Variance",
+      "skills": [
+        {
+          "id": "explain_bias_variance_decomposition",
+          "name": "Explain the bias–variance decomposition",
+          "objectives": [
+            {
+              "id": "objective_explain_bias_variance_decomposition_identify_squ_3a8a4449af2a",
+              "text": "Identify squared bias, prediction variance, and irreducible error as components of expected prediction error."
+            },
+            {
+              "id": "objective_explain_bias_variance_decomposition_explain_the__d1c140965b20",
+              "text": "Explain the tradeoff between model complexity, bias, and variance, including overfitting."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "bagging",
+      "name": "Bagging and Bootstrap Ensembles",
+      "skills": [
+        {
+          "id": "explain_bootstrap_resampling",
+          "name": "Explain bootstrap resampling",
+          "objectives": [
+            {
+              "id": "objective_explain_bootstrap_resampling_describe_how_sampli_067e5f6a0f30",
+              "text": "Describe how sampling with replacement creates bootstrap samples that may contain duplicates."
+            },
+            {
+              "id": "objective_explain_bootstrap_resampling_explain_that_repeat_e90dd6b8353f",
+              "text": "Explain that repeating the resampling procedure creates multiple bootstrap samples."
+            }
+          ],
+          "prerequisites": [],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "construct_and_aggregate_bagged_models",
+          "name": "Construct and aggregate bagged models",
+          "objectives": [
+            {
+              "id": "objective_construct_and_aggregate_bagged_models_explain_ho_d510e3238289",
+              "text": "Explain how separate bootstrap samples train separate classifiers whose outputs are combined by averaging or voting."
+            }
+          ],
+          "prerequisites": [
+            "explain_bootstrap_resampling",
+            "formulate_supervised_learning_problems"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "explain_bagging_error_and_limits",
+          "name": "Explain bagging error and limitations",
+          "objectives": [
+            {
+              "id": "objective_explain_bagging_error_and_limits_explain_how_ave_826bde2ed8a2",
+              "text": "Explain how averaging can reduce prediction error when model errors are uncorrelated, and why correlated errors limit the reduction."
+            }
+          ],
+          "prerequisites": [
+            "construct_and_aggregate_bagged_models"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "estimate_out_of_bag_error",
+          "name": "Estimate out-of-bag error",
+          "objectives": [
+            {
+              "id": "objective_estimate_out_of_bag_error_explain_how_observatio_00f38d849ea9",
+              "text": "Explain how observations omitted from each bootstrap fit can be used to estimate out-of-bag error."
+            }
+          ],
+          "prerequisites": [
+            "construct_and_aggregate_bagged_models"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+          "locator": null
+        }
+      ]
+    },
+    {
+      "id": "feature_engineering_and_selection",
+      "name": "Feature Engineering and Selection",
+      "skills": [
+        {
+          "id": "transform_model_features",
+          "name": "Transform model features",
+          "objectives": [
+            {
+              "id": "objective_transform_model_features_standardize_numerical_f_e7b5a41becf3",
+              "text": "Standardize numerical features by centering and scaling them before dimensionality-reduction analysis."
+            },
+            {
+              "id": "objective_transform_model_features_choose_scaling_and_dist_210e1c7b70f8",
+              "text": "Choose scaling and distribution transformations to suit the model and feature distribution; recognize that scaling alone does not make data normally distributed."
+            },
+            {
+              "id": "objective_transform_model_features_use_a_log_or_related_tr_1d8d6ba032ac",
+              "text": "Use a log or related transformation to address a heavy right tail when appropriate."
+            },
+            {
+              "id": "objective_transform_model_features_choose_imputation_strat_b1d079f62b25",
+              "text": "Choose imputation strategies for missing values and avoid filling gaps with zero without justification."
+            },
+            {
+              "id": "objective_transform_model_features_recognize_why_feature_s_0b316b4f98c6",
+              "text": "Recognize why feature scaling matters for distance-based models and why trees are less sensitive to feature distributions."
+            }
+          ],
+          "prerequisites": [
+            "prepare_model_inputs"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "encode_categorical_and_text_features",
+          "name": "Encode categorical and text features",
+          "objectives": [
+            {
+              "id": "objective_encode_categorical_and_text_features_encode_cate_a9a5a4e0a565",
+              "text": "Encode categorical feature values into numeric representations for modeling."
+            },
+            {
+              "id": "objective_encode_categorical_and_text_features_prepare_tex_3f036f4ee3ec",
+              "text": "Prepare text for vectorization by tokenizing it and normalizing word forms."
+            },
+            {
+              "id": "objective_encode_categorical_and_text_features_represent_t_f1a292bc3c82",
+              "text": "Represent text documents as vectors of word counts using a bag-of-words vocabulary."
+            },
+            {
+              "id": "objective_encode_categorical_and_text_features_use_n_grams_cbfef9f1a988",
+              "text": "Use n-grams to include consecutive-token patterns in text features."
+            },
+            {
+              "id": "objective_encode_categorical_and_text_features_explain_how_41f17b654ef3",
+              "text": "Explain how TF-IDF weights can emphasize words that are distinctive within a document collection."
+            }
+          ],
+          "prerequisites": [
+            "prepare_model_inputs"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "derive_domain_specific_features",
+          "name": "Derive domain-specific features",
+          "objectives": [
+            {
+              "id": "objective_derive_domain_specific_features_create_spatial_a_3b6bcf4be8e3",
+              "text": "Create spatial and route-based features that reflect domain context."
+            },
+            {
+              "id": "objective_derive_domain_specific_features_generate_calenda_b677103772fe",
+              "text": "Generate calendar features that capture weekday, weekend, or event timing."
+            },
+            {
+              "id": "objective_derive_domain_specific_features_represent_cyclic_ac421c6fe004",
+              "text": "Represent cyclic time so values near the period boundary remain close."
+            },
+            {
+              "id": "objective_derive_domain_specific_features_extract_useful_d_50447c5c0ad0",
+              "text": "Extract useful device, browser, and network attributes from metadata."
+            },
+            {
+              "id": "objective_derive_domain_specific_features_create_ratio_fea_ba9df217abc1",
+              "text": "Create ratio features while guarding against a zero denominator."
+            }
+          ],
+          "prerequisites": [
+            "transform_and_create_features"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "select_informative_features",
+          "name": "Select informative features",
+          "objectives": [
+            {
+              "id": "objective_select_informative_features_explain_feature_sele_92999fd63506",
+              "text": "Explain feature selection as removing unnecessary features and distinguish statistical, model-based, and search approaches."
+            },
+            {
+              "id": "objective_select_informative_features_explain_how_removing_e1335a574eda",
+              "text": "Explain how removing uninformative features can reduce computation and limit overfitting to noise."
+            },
+            {
+              "id": "objective_select_informative_features_compare_models_with__7c78e39affd0",
+              "text": "Compare models with and without a candidate feature using cross-validation, keeping the holdout set for final assessment."
+            },
+            {
+              "id": "objective_select_informative_features_compare_filter_metho_557e2f9eb518",
+              "text": "Compare filter methods such as variance threshold and univariate scoring using cross-validation."
+            },
+            {
+              "id": "objective_select_informative_features_evaluate_model_based_9539ec6d9e68",
+              "text": "Evaluate model-based feature selection within a cross-validation pipeline, recognizing that selection may not improve performance."
+            },
+            {
+              "id": "objective_select_informative_features_explain_exhaustive_a_e661e6ce94d4",
+              "text": "Explain exhaustive and sequential subset-search strategies for comparing feature sets."
+            }
+          ],
+          "prerequisites": [
+            "formulate_supervised_learning_problems",
+            "apply_k_fold_cross_validation"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+              "locator": null
+            },
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html",
+              "locator": null
+            }
+          ]
+        },
+        {
+          "id": "explain_dimensionality_reduction",
+          "name": "Explain dimensionality reduction",
+          "objectives": [
+            {
+              "id": "objective_explain_dimensionality_reduction_explain_how_red_e1a37971a8b6",
+              "text": "Explain how reducing dimensions can make high-dimensional data easier to visualize while aiming to preserve important information or neighborhood relationships."
+            }
+          ],
+          "prerequisites": [
+            "compare_quantitative_features"
+          ],
+          "sources": [
+            {
+              "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+              "locator": null
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+          "locator": null
+        },
+        {
+          "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html",
+          "locator": null
+        }
+      ]
+    }
+  ]
+}

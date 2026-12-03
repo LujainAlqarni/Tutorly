@@ -24,6 +24,24 @@ class SampleSubjectTests(unittest.TestCase):
             self.assertTrue((Path(directory) / 'curricula/python_1/v1.json').is_file())
             source_loader.assert_not_called()
 
+    def test_ml_sample_is_half_the_sources_and_has_validated_index(self):
+        import json
+        with TemporaryDirectory() as directory, patch('rag.config.DATA_DIR', Path(directory)), \
+                patch('requests.post', side_effect=AssertionError('No provider calls')):
+            preparer = SubjectPreparer()
+            self.assertIn('ml_1', preparer.available_subjects())
+            sample = preparer.load('ml_1')
+            self.assertGreater(sum(len(t.skills) for t in sample.curriculum.topics), 0)
+            selection = json.loads((preparer.artifacts / 'ml_1/sample_selection.json').read_text())
+            self.assertEqual(selection['selected_source_count'] / selection['total_source_count'], 0.5)
+            self.assertEqual(len(selection['selected_urls']), selection['selected_source_count'])
+            snapshot = sample.index_dir.parent
+            sources = json.loads((snapshot / 'sources.json').read_text())
+            self.assertEqual({doc['source'] for doc in sources}, set(selection['selected_urls']))
+            quality = json.loads((snapshot / 'curriculum_quality.json').read_text())
+            self.assertEqual(quality['pipeline'], 'outline_first_v2')
+            self.assertTrue((sample.index_dir / 'bm25_store.pkl').exists())
+
     def test_concurrent_install_is_idempotent_and_preserves_user_data(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

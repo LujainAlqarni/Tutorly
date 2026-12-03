@@ -69,8 +69,10 @@ Use `make build` before `make test` or `make prepare` on a fresh clone if you
 have not run `make up`. `make help` lists all targets. `COMPOSE='docker compose
 -p tutorly-demo'` selects an isolated deployment with its own volumes.
 
-**Python 1** is bundled in the repository and installed automatically on first
-launch, including fresh Docker volumes. Its 70 skills and six-source search index
+**Python 1** and **ML 1** are bundled in the repository and installed automatically
+on first launch, including fresh Docker volumes. Python 1 has 70 skills from six
+sources. ML 1 uses seven of the fourteen configured ML sources (50% by source
+count): the overview and lessons 1–6. Their curricula and search indexes
 are already prepared; there are no preparation API calls or source downloads.
 Normal quiz and tutor requests still use the configured model provider. Local
 embedding model weights may download on the first search on a new machine.

@@ -232,7 +232,7 @@ def subject_options(workflow):
 
 
 def pretty(subject):
-    return subject.replace("_", " ").title()
+    return {"ml_1": "ML 1"}.get(subject, subject.replace("_", " ").title())
 
 
 def skill_name(workflow, session_id, skill_id):

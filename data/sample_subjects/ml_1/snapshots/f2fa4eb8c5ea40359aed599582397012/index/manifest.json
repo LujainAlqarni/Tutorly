@@ -1,0 +1,36 @@
+{
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/index.html": {
+        "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/index.html",
+        "hash": "7e3fff31c347d5e0cfeb674ed883bd159035fd490e1cd3a925880f84252b72ab"
+    },
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html": {
+        "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic01/topic01_pandas_data_analysis.html",
+        "hash": "c53d421fcefcaabf35c2b4327dd943646b0b94352ec39515243d46790d659ac7"
+    },
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html": {
+        "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic02/topic02_visual_data_analysis.html",
+        "hash": "3797684da78076c2656edab89f8d5fad172f26ffb55190e6c434673b15bb4610"
+    },
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html": {
+        "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic03/topic03_decision_trees_kNN.html",
+        "hash": "74542e2fd8840b727ec5046ac0bce0219c31e5ba7a00122122fd500b42261b0b"
+    },
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html": {
+        "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic04/topic4_linear_models_part1_mse_likelihood_bias_variance.html",
+        "hash": "2eceff11855a73ad558e89b6400af0af6ce6c68b4e6e27b4fbbfeb7bbca1ea4f"
+    },
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html": {
+        "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic05/topic5_part1_bagging.html",
+        "hash": "1df6096560e5f5a25a44281cae436410467db1926719f36fc60bfa24d6b951c9"
+    },
+    "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html": {
+        "source": "https://leiburg.github.io/mlcourse.ai-Open-Machine-Learning-Course/book/topic06/topic6_feature_engineering_feature_selection.html",
+        "hash": "7c90c317214ac73808b5552a2af5a8b87bb74cd4659f69c07a941ff1512a9a8b"
+    },
+    "_index_config": "d36799f98096327cd3ec3072eb8e7bfebbc603ca18adbdffc8c0b2e6df153489",
+    "_index_profile": {
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "chunk_size": 400,
+        "chunk_overlap": 60
+    }
+}
