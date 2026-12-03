@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from orchestration.preparation import SubjectPreparer
 from orchestration.sample_subjects import install_samples
@@ -11,10 +11,10 @@ from orchestration.sample_subjects import install_samples
 
 class SampleSubjectTests(unittest.TestCase):
     def test_first_launch_installs_valid_course_without_provider_or_source_calls(self):
+        source_loader = Mock(side_effect=AssertionError('No sources'))
         with TemporaryDirectory() as directory, patch('rag.config.DATA_DIR', Path(directory)), \
-                patch('requests.post', side_effect=AssertionError('No provider calls')), \
-                patch('rag.loader.load_subject_documents', side_effect=AssertionError('No sources')):
-            preparer = SubjectPreparer()
+                patch('requests.post', side_effect=AssertionError('No provider calls')):
+            preparer = SubjectPreparer(document_loader=source_loader)
             self.assertIn('python_1', preparer.available_subjects())
             bundle = preparer.load('python_1')
             self.assertEqual(bundle.curriculum.subject, 'python_1')
@@ -22,6 +22,7 @@ class SampleSubjectTests(unittest.TestCase):
             self.assertEqual(preparer.status('python_1')['state'], 'ready')
             self.assertTrue((bundle.index_dir / 'bm25_store.pkl').is_file())
             self.assertTrue((Path(directory) / 'curricula/python_1/v1.json').is_file())
+            source_loader.assert_not_called()
 
     def test_concurrent_install_is_idempotent_and_preserves_user_data(self):
         with TemporaryDirectory() as directory:

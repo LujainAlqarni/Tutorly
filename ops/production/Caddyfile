@@ -1,0 +1,7 @@
+{
+  admin off
+}
+{$TUTORLY_HOSTNAME} {
+  encode zstd gzip
+  reverse_proxy app:8501
+}

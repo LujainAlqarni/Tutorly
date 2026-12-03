@@ -25,6 +25,9 @@
 !data/sources/**
 !docker/
 !docker/**
+!ops/
+!ops/production/
+!ops/production/receive_deploy.py
 !.docker/
 !.docker/frontend/
 !.docker/frontend/**

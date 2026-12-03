@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+if [[ ${SSH_ORIGINAL_COMMAND:-} =~ ^deploy\ ([a-f0-9]{40})$ ]]; then
+  exec sudo -n /opt/tutorly/bin/receive-deploy "${BASH_REMATCH[1]}"
+fi
+printf '%s\n' 'Only deploy <40-character commit SHA> is allowed.' >&2
+exit 64

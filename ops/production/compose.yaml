@@ -1,0 +1,77 @@
+name: tutorly
+
+x-runtime: &runtime
+  image: ${TUTORLY_IMAGE:?Set the release image}
+  init: true
+  env_file: /opt/tutorly/shared/app.env
+  environment:
+    TUTORLY_DB: /var/lib/tutorly/tutorly.db
+    TUTORLY_DB_PATH: /var/lib/tutorly/tutorly.db
+    HF_HOME: /home/tutorly/.cache/huggingface
+    LLAMA_INDEX_CACHE_DIR: /home/tutorly/.cache/huggingface/llama_index
+    TIKTOKEN_CACHE_DIR: /home/tutorly/.cache/huggingface/tiktoken
+    OMP_NUM_THREADS: "1"
+    MKL_NUM_THREADS: "1"
+    TOKENIZERS_PARALLELISM: "false"
+  volumes:
+    - runtime:/var/lib/tutorly
+    - prepared:/app/data/prepared_subjects
+    - curricula:/app/data/curricula
+    - indexes:/app/data/rag_stores
+    - models:/home/tutorly/.cache/huggingface
+  restart: unless-stopped
+  stop_grace_period: 30s
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app:
+    <<: *runtime
+    cpus: 1.0
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    pids_limit: 256
+    ports: ["127.0.0.1:8501:8501"]
+  memory-worker:
+    <<: *runtime
+    cpus: 0.25
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 64
+    command: ["python", "-m", "orchestration.memory_worker", "--database", "/var/lib/tutorly/tutorly.db", "--watch"]
+    depends_on:
+      app: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sqlite3; c=sqlite3.connect('file:/var/lib/tutorly/tutorly.db?mode=ro', uri=True, timeout=3); c.execute('SELECT 1 FROM conversation_memory_jobs LIMIT 1').fetchall(); c.close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 128m
+    pids_limit: 64
+    environment:
+      TUTORLY_HOSTNAME: ${TUTORLY_HOSTNAME:?Set the production hostname}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - /opt/tutorly/shared/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+      - tls-config:/config
+    depends_on:
+      app: {condition: service_healthy}
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+volumes:
+  runtime:
+  prepared:
+  curricula:
+  indexes:
+  models:
+  tls-data:
+  tls-config:

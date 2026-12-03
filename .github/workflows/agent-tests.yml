@@ -24,6 +24,7 @@ jobs:
           tests.test_shared_database
           tests.test_history
           tests.test_history_regressions
+          tests.test_auth tests.test_production_deploy
           assessment.tests.test_assessment
           part5_assessment_adaptation.tests.test_assessment
           part5_assessment_adaptation.tests.test_integration
@@ -35,3 +36,79 @@ jobs:
           tests.test_context_memory tests.test_context_manager
           tests.test_memory_worker tests.test_context_integration tests.test_progress
           tests.test_qa_evaluation tests.test_model_clients tests.test_preparation_jobs -v
+
+  deploy-production:
+    name: Build and deploy Tutorly production
+    needs: offline-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency:
+      group: tutorly-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/lujainalqarni/tutorly
+      DEPLOY_HOST: 54.92.214.230
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package the current frontend
+        run: python3 docker/export_frontend.py
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build immutable release on the GitHub runner
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Skip commits superseded on main
+        id: current
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          latest=$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'A newer commit is on main; its successful workflow will deploy it.'
+          fi
+      - name: Deploy and verify production
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          DEPLOY_KEY: ${{ secrets.TUTORLY_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.TUTORLY_KNOWN_HOSTS }}
+          REGISTRY_USER: ${{ github.actor }}
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$work/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$work/known_hosts"
+          printf '%s' "$GH_TOKEN" > "$work/registry-token"
+          printf '%s' "$REGISTRY_USER" > "$work/registry-user"
+          printf '%s' "$IMAGE_DIGEST" > "$work/image-digest"
+          cp ops/production/compose.yaml "$work/compose.yaml"
+          tar -czf "$work/bundle.tar.gz" -C "$work" compose.yaml registry-token registry-user image-digest
+          ssh -p 2222 -i "$work/key" \
+            -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$work/known_hosts" \
+            "tutorly-deploy@$DEPLOY_HOST" "deploy $GITHUB_SHA" < "$work/bundle.tar.gz"
+          echo "Deployed $GITHUB_SHA to https://tutorly.54.92.214.230.sslip.io" >> "$GITHUB_STEP_SUMMARY"
