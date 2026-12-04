@@ -1,37 +1,66 @@
-Runtime provider configuration: [Gemini-first selection, OpenRouter fallback, and streaming](MODEL_PROVIDERS.md). All default agents and the standalone question writer use this shared selection.
-
 # Tutorly – Adaptive AI Learning Agent
 
-Persistent chat context, summary-worker setup, memory tables and prompt budgets:
-[Context integration guide](CONTEXT_MEMORY.md).
+Tutorly is an adaptive learning app. Students sign in, pick a course, take short
+verified quizzes, get feedback on every answer, and ask a tutor follow-up
+questions grounded in the course sources. The next quiz adapts to how they did.
 
-Live agent/tool updates and backend stream handling:
-[Streaming progress guide](STREAMING_PROGRESS.md).
+## Quick start
 
-Course scope, outline-first skill generation, quality reports and regeneration:
-[Curriculum planning guide](CURRICULUM_PLANNING.md).
+The recommended way to run Tutorly is Docker Compose (Docker Desktop on Windows/macOS):
 
-## Session orchestration
+```bash
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+# Add GEMINI_API_KEY or OPENROUTER_API_KEY to .env
+python docker/export_frontend.py
+docker compose build app
+docker compose up -d --wait
+```
 
-A persistent learning-session orchestrator is implemented under `orchestration/`.
-It connects saved curricula, existing RAG retrieval, OpenRouter question generation,
-independent verification, and the restored assessment/adaptation implementation.
-See [Orchestrator setup and integration](ORCHESTRATOR.md) for public interfaces,
-teammate adapters, SQLite persistence, tests and demos. The frontend remains future work; the Tutor Agent is integrated on staging.
+Open <http://localhost:8501>, create an account, choose **Python 1** or **ML 1** and
+click **Start learning**. Both courses are bundled and ready, so no preparation or
+API cost is needed to start. With Make installed, `make init` and `make up` do the
+same. See [Docker guide](DOCKER.md) for daily commands, volumes and tests.
 
-The local `LearningWorkflow` loads explicitly prepared subjects, returns Markdown quizzes,
-accepts learner answers, grades them, saves transcripts and streams explanations
-through OpenRouter. It exposes typed Python events without HTTP routes or frontend
-connections. See [local workflow, streaming and inspected examples](LOCAL_WORKFLOW.md).
-Prepare a subject with `python -m orchestration.prepare python`; learner startup
-loads its published curriculum/index without rebuilding or downloading sources.
-Large sources are processed in checkpointed batches. See
-[persistent preparation and restart](SUBJECT_PREPARATION.md).
+## What students can do
 
-The shared schema also includes conversations/messages and agent/tool execution
-history. Default orchestration records stage runs and available OpenRouter usage;
-chat/tool storage interfaces are ready for future agents. See
-[History interfaces](database/HISTORY.md).
+- **Sign in with a password.** Accounts are stored in SQLite with salted
+  PBKDF2-SHA256 hashes. Learners created before passwords existed set one on their
+  first sign-in and keep all their sessions and progress.
+- **Study a ready course.** **Python 1** (33 topics, 70 skills) and **ML 1**
+  (9 topics, 38 skills) are bundled under `data/sample_subjects/` and installed
+  automatically on first launch.
+- **Take verified quizzes.** Each quiz has five multiple-choice questions written
+  from retrieved course sources and checked by an independent verifier. Answers are
+  clickable, and the answer key stays hidden until submission.
+- **Choose what to practice.** By default Tutorly picks the next skill and
+  difficulty adaptively. Students can also pick any skill from the **Practice**
+  menu; a chosen skill keeps the difficulty they have reached on it.
+- **See results and feedback.** Scores, correct answers and explanations, plus
+  tutor feedback on mistakes.
+- **Ask the tutor.** A streamed, source-grounded chat that uses the conversation
+  history. Asking for practice in chat ("quiz me", "another practice round") opens
+  the real, graded quiz instead of a text quiz.
+- **Track progress and resume.** A sidebar skill map shows practiced skills and
+  accuracy. Sessions are saved and can be reopened later.
+- **Prepare new subjects.** The sidebar's **Prepare subjects** panel (or the CLI)
+  builds a course from the sources in `data/sources/`. This uses the model provider
+  and can take a long time for large source collections.
+
+## Guides
+
+| Topic | Guide |
+|---|---|
+| Running with Docker | [DOCKER.md](DOCKER.md) |
+| Production deployment (EC2) | [ops/production/README.md](ops/production/README.md) |
+| Model providers (Gemini / OpenRouter) | [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md) |
+| Preparing subjects and resuming | [SUBJECT_PREPARATION.md](SUBJECT_PREPARATION.md) |
+| Bundled courses | [data/sample_subjects/README.md](data/sample_subjects/README.md) |
+| Curriculum planning | [CURRICULUM_PLANNING.md](CURRICULUM_PLANNING.md) |
+| Orchestrator and session state | [ORCHESTRATOR.md](ORCHESTRATOR.md) |
+| Local workflow and streaming | [LOCAL_WORKFLOW.md](LOCAL_WORKFLOW.md), [STREAMING_PROGRESS.md](STREAMING_PROGRESS.md) |
+| Chat context and memory | [CONTEXT_MEMORY.md](CONTEXT_MEMORY.md) |
+| Curriculum and verification agents | [CURRICULUM_VERIFICATION.md](CURRICULUM_VERIFICATION.md) |
+| Database history | [database/HISTORY.md](database/HISTORY.md) |
 
 ## 1. Project Overview
 
@@ -39,7 +68,7 @@ chat/tool storage interfaces are ready for future agents. See
 
 The system evaluates students, identifies knowledge gaps, generates targeted questions, verifies generated content, and adapts subsequent learning activities based on student performance.
 
-Instead of providing the same learning experience to every student, Tutorly aims to adjust the learning path according to individual needs.
+Instead of providing the same learning experience to every student, Tutorly adjusts the learning path according to individual needs.
 
 ## 2. Project Objectives
 
@@ -53,23 +82,27 @@ Instead of providing the same learning experience to every student, Tutorly aims
 
 ## 3. System Architecture
 
-Tutorly consists of several specialized agents and supporting components that work together to deliver an adaptive learning experience.
+Tutorly consists of several specialized agents and supporting components that work together to deliver an adaptive learning experience. All model-backed agents share one provider selection: Gemini when `GEMINI_API_KEY` is set, otherwise OpenRouter.
 
 ### Main Components
 
-| Component | Responsibility | Planned Technology |
+| Component | Responsibility | Technology |
 |---|---|---|
-| Curriculum Agent | Organizes educational content and creates a structured skill map. | Python, LLM API |
+| Curriculum Agent | Organizes educational content and creates a structured skill map. | Python, configured LLM |
 | RAG System | Retrieves relevant information from educational sources using dense, sparse, and re-ranked retrieval. | LlamaIndex, FAISS, BM25, Sentence Transformers |
-| Question Generation Agent | Generates questions, options, correct answers, and explanations using retrieved context. | Python, Gemini API, Pydantic |
-| Verification Agent | Independently verifies generated questions, answers, and supporting evidence. | Python, Gemini API |
-| Tutor Agent | Explains incorrect answers and provides personalized feedback. | Python, LLM API |
+| Question Generation Agent | Generates questions, options, correct answers, and explanations using retrieved context. | Python, configured LLM, Pydantic |
+| Verification Agent | Independently verifies generated questions, answers, and supporting evidence. | Python, configured LLM |
+| Tutor Agent | Explains incorrect answers and provides personalized feedback. | Python, configured LLM |
+| Conversational Tutor | Answers follow-up questions with retrieved sources and chat memory. | Python, configured LLM (streaming) |
 | Assessment Engine | Evaluates student responses and updates learning progress. | Python |
-| Adaptation Logic | Determines the next skill or learning activity based on student performance. | Python |
+| Adaptation Logic | Determines the next skill and difficulty based on student performance. | Python |
+| Orchestrator | Connects the agents into persistent learning sessions. | Python, SQLite |
+| Frontend | Student interface for sign-in, quizzes, results, chat and progress. | Streamlit |
 
 **Supporting Components:**
-- Database: Stores student information, assessments, answers, and learning progress.
-- Evaluation: Measures the quality of generated questions and retrieval results.
+- Database: SQLite stores accounts, sessions, assessments, answers, chat history, memory and learning progress.
+- Memory worker: summarizes long conversations in the background.
+- Evaluation: measures the quality of generated questions and retrieval results.
 
 ## 4. Development Progress
 
@@ -196,16 +229,16 @@ The indexing command prepares or updates the knowledge indexes; it does not prom
 
 ### Phase 2 – Curriculum Agent
 
-**Status: Implemented as a standalone module**
+**Status: Implemented and integrated into subject preparation**
 
-`agents/curriculum_agent.py` uses OpenRouter to draft structured topics, skills,
+`agents/curriculum_agent.py` uses the configured model provider to draft structured topics, skills,
 learning objectives, and prerequisite relationships from caller-supplied source
 chunks. It validates requested metadata, source references, unique IDs and acyclic
 prerequisites, and supports atomic versioned JSON persistence and loading.
 
 Curricula are AI-generated drafts for review. IDs remain stable within saved
-versions; large-subject partitioning and learner-progress migration are future
-integration work. See [Curriculum and verification integration](CURRICULUM_VERIFICATION.md)
+versions. Large subjects are prepared in checkpointed, parallel batches with an
+outline-first course plan (see [Curriculum planning](CURRICULUM_PLANNING.md)). See [Curriculum and verification integration](CURRICULUM_VERIFICATION.md)
 for setup, limits, contracts and runnable examples.
 
 ### Phase 3 – Question Generation Agent
@@ -216,7 +249,7 @@ The Question Generation Agent generates educational assessment questions using l
 
 **Implemented functionality:**
 - Retrieves relevant educational context from the existing RAG pipeline.
-- Generates structured questions using the Gemini API.
+- Generates structured questions using the configured model provider (Gemini or OpenRouter).
 - Supports Multiple Choice Questions (MCQ) and True/False questions.
 - Supports Easy, Medium, and Hard difficulty levels.
 - Generates between 1 and 5 questions per batch (default: 5).
@@ -231,7 +264,7 @@ The Question Generation Agent generates educational assessment questions using l
 1. Receive the subject, skill, learning objective, difficulty, and question type.
 2. Retrieve relevant context from RAG if context has not already been provided.
 3. Build the generation prompt using the requested parameters and retrieved context.
-4. Send the prompt to Gemini.
+4. Send the prompt to the configured model provider.
 5. Parse the structured response using Pydantic.
 6. Validate the generated questions and evidence.
 7. Return the validated question batch.
@@ -241,21 +274,16 @@ The Question Generation Agent generates educational assessment questions using l
 | Technology | Purpose |
 |---|---|
 | Python | Agent implementation |
-| Google Gen AI SDK | Gemini API integration |
-| Gemini | Question generation |
+| Shared model client | Gemini or OpenRouter (see [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md)) |
 | Pydantic | Structured output validation |
 | python-dotenv | Local environment configuration |
 | Existing RAG Pipeline | Educational context retrieval |
 
 **Configuration:**
 
-The agent reads its configuration from a local `.env` file. Each developer must provide their own Gemini API key.
-
-```env
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.1-flash-lite
-```
+The agent uses the shared provider selection from your local `.env` file (see
+[Environment variables](#8-environment-variables-and-api-keys)). The old `LLM_PROVIDER`
+setting no longer has any effect.
 
 Never commit the `.env` file or personal API keys to GitHub. Use `.env.example` as the configuration template.
 
@@ -273,11 +301,11 @@ Evidence validation checks whether each generated quotation appears as a contigu
 
 ### Phase 4 – Verification Agent
 
-**Status: Implemented as a standalone module**
+**Status: Implemented and integrated**
 
 `agents/verifier.py` accepts the existing question writer's structured output,
 checks each question's structure and exact evidence against supplied source chunks,
-and requires an independent OpenRouter semantic review before approval. Results
+and requires an independent semantic review by the configured model before approval. Results
 include per-question approval/rejection/error decisions, reasons and matching
 source references. Provider failures and malformed reviews cannot approve questions.
 
@@ -299,12 +327,11 @@ is claimed by this integrated MCQ policy.
 
 ### Phase 6 – Tutor Agent
 
-**Status: Implemented and integrated on staging**
+**Status: Implemented and integrated**
 
 The Part 6 agent provides independent explanations of incorrect answers and
-rule-based performance summaries without changing grading. The staging factory
-uses the shared OpenRouter client and falls back to verified explanations on
-provider/output failures. See [Tutor Agent](agents/TUTOR_AGENT.md) and
+rule-based performance summaries without changing grading. It uses the shared
+model client and falls back to verified explanations on provider/output failures. See [Tutor Agent](agents/TUTOR_AGENT.md) and
 [staging integration](STAGING.md).
 
 ### Phase 7 – Adaptation and Learning Path
@@ -319,55 +346,55 @@ a validated mastery probability. See [shared persistence](database/ORCHESTRATION
 
 ### Phase 8 – Frontend and User Interface
 
-**Status: Planned**
+**Status: Implemented**
 
-The Frontend will provide the user interface through which students interact with Tutorly and access its adaptive learning features.
+`app.py` is a Streamlit frontend over `LearningWorkflow`. It streams the workflow's
+typed events, renders Markdown replies and shows live agent/tool progress.
 
-**Expected responsibilities:**
-- Provide a student interface to select subjects and learning topics.
-- Display generated questions and answer options.
-- Allow students to submit their answers.
-- Display feedback, explanations, and corrections.
-- Show student performance, scores, and learning progress.
-- Display recommended skills and upcoming learning activities.
-- Provide a clear and user-friendly learning experience.
-
-**Planned technologies:**
-- Streamlit (potential framework for rapid frontend development)
-- Python
-- FastAPI (for backend communication, if a separate API layer is adopted)
-
-**Implementation Note:**
-
-The frontend framework will be selected based on the project requirements and available development time. Streamlit is a potential option for building the initial prototype quickly, while a separate frontend and backend architecture can be considered if more advanced interface requirements arise.
+**Implemented functionality:**
+- Sign in and account creation with passwords.
+- Subject selection and learning sessions, with saved sessions that can be reopened.
+- Interactive five-question quizzes with clickable answers.
+- Adaptive skill recommendation, plus a **Practice** menu to choose any skill.
+- Results with scores, corrections, explanations and tutor feedback.
+- Streamed tutor chat; practice requests in chat open the graded quiz.
+- Sidebar skill map with per-skill accuracy, an up-next skill and a full skill map view.
+- In-app subject preparation with live status and resumable jobs.
 
 ### Phase 9 – Database and Application Integration
 
-**Status: Backend learning workflow and shared SQLite persistence implemented**
+**Status: Implemented**
 
-`orchestration/` connects saved curricula, real RAG retrieval, OpenRouter question
-writing, independent verification and the restored assessment/adaptation policy.
+`orchestration/` connects saved curricula, real RAG retrieval, question writing,
+independent verification and the restored assessment/adaptation policy.
 `database/shared_store.py` maintains atomic private session state alongside the
 team's students, skills, question bank, rounds, attempts and progress tables.
 It supports restart/replay, shared history loading, safe question reuse and
-concurrent compare-and-swap updates. Frontend, authenticated access remain separate future work.
+concurrent compare-and-swap updates. `database/auth.py` and
+`database/workflow.py` provide password sign-in; the `students.password_hash`
+column is added automatically to existing databases.
 
-### Phase 10 – Testing and Evaluation
+### Phase 10 – Testing, Evaluation and Deployment
 
-**Status: Automated regression and scoped live acceptance implemented**
+**Status: Automated regression, scoped live acceptance and automatic deployment implemented**
+
+Every push runs the offline regression suite in GitHub Actions
+(`.github/workflows/agent-tests.yml`). Pushes to `main` that pass the tests are
+built into an image, published to GitHub Container Registry and deployed to the
+production server automatically. See [production deployment](ops/production/README.md).
 
 Run the offline suite and opt-in real-model checks using
 [ORCHESTRATOR.md](ORCHESTRATOR.md). The acceptance harness
 `evaluation/integration_acceptance.py` exercises a focused real Python/ML corpus
-through BGE embeddings, FAISS/BM25/RRF, Cross-Encoder reranking, OpenRouter agents,
-shared SQLite reports and restart/replay. It does not index the entire production
-source list or establish general educational effectiveness.
+through BGE embeddings, FAISS/BM25/RRF, Cross-Encoder reranking, the configured
+model agents, shared SQLite reports and restart/replay. It does not index the entire
+production source list or establish general educational effectiveness.
 
 ## 5. Technology Stack
 
 | Category | Technology |
 |---|---|
-| Programming Language | Python |
+| Programming Language | Python 3.12 (Docker and CI) |
 | RAG Framework | LlamaIndex |
 | Embedding Models | Hugging Face Sentence Transformers (BGE / MiniLM) |
 | Dense Retrieval | FAISS (CPU) |
@@ -376,12 +403,14 @@ source list or establish general educational effectiveness.
 | Re-ranking | Sentence Transformers Cross-Encoder |
 | Web Extraction | Trafilatura |
 | PDF Processing | PyPDF |
-| Question Generation | Gemini API (Google Gen AI SDK) |
-| Question Verification | Gemini API |
-| Backend | Python orchestration; no HTTP framework yet |
+| Language Models | Gemini or OpenRouter through a shared client |
+| Backend | Python orchestration; no separate HTTP API |
 | Database | SQLite with shared reports and atomic session persistence |
-| Interface | Streamlit (planned) |
-| Testing | Pytest |
+| Interface | Streamlit |
+| Authentication | Passwords hashed with PBKDF2-SHA256 (standard library) |
+| Containers | Docker, Docker Compose |
+| CI/CD | GitHub Actions, GitHub Container Registry, EC2 with Caddy |
+| Testing | `unittest` |
 | RAG Evaluation | RAGAS |
 | Version Control | Git and GitHub |
 
@@ -389,107 +418,99 @@ source list or establish general educational effectiveness.
 
 ```text
 Tutorly/
-│
+├── app.py                    # Streamlit frontend
+├── agents/                   # Curriculum, question writer, verifier, tutors, model clients
+├── orchestration/            # Learning workflow, orchestrator, preparation, memory worker
+├── database/                 # SQLite schema, sessions, history, memory, accounts (auth.py)
+├── rag/                      # Source loading, indexing and retrieval
+├── assessment/               # Assessment engine
+├── part5_assessment_adaptation/  # Assessment and adaptation policy
+├── adaptive/                 # Adaptation helpers
+├── evaluation/               # Acceptance and quality evaluation
+├── tests/                    # Regression tests
 ├── data/
-│   ├── sources/
-│   │   ├── python/
-│   │   ├── machine_learning/
-│   │   ├── deep_learning/
-│   │   └── shared/
-│   │
-│   └── rag_stores/
-│
-├── agents/
-│   ├── __init__.py
-│   └── question_writer.py
-|
-├── rag/
-│   ├── config.py
-│   ├── loader.py
-│   └── final_pipeline.py
-│
-│
-├── tests/
-│   ├── test_final_rag.py
-│   └── test_question_writer.py
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
+│   ├── sources/              # Course sources (urls.json and files/ per subject)
+│   ├── sample_subjects/      # Bundled prepared courses: python_1, ml_1
+│   ├── prepared_subjects/    # Locally prepared courses (not committed)
+│   └── rag_stores/           # Local indexes (not committed)
+├── docker/                   # Frontend export and container helpers
+├── ops/production/           # Production deployment
+├── Dockerfile, compose.yaml, Makefile
+└── requirements*.txt
 ```
-The project structure will be extended as additional agents and application components are implemented.
 
 ## 7. Installation and Setup
 
-Prerequisites
+### With Docker (recommended)
 
-Python 3.10 or later (Python 3.13 has been used during development).
+Follow the [Quick start](#quick-start). Data lives in Docker volumes and survives
+restarts and rebuilds; see [DOCKER.md](DOCKER.md). After pulling changes, run
+`python docker/export_frontend.py`, `docker compose build app` and
+`docker compose up -d --wait` again.
 
-Git.
+### Without Docker
 
-Internet connection for downloading dependencies, embedding models, and web sources.
-
-1. Clone the Repository
-
-git clone <repository-url>
-cd Tutorly
-
-2. Create a Virtual Environment
-
-python -m venv .venv
-
-Activate it on Windows:
-
-.venv\Scripts\activate
-
-3. Install Dependencies
-
-pip install -r requirements.txt
-
-4. Build or Update All RAG Indexes
-
-Run the automatic indexing script from the project root:
+Requires Python 3.12 and Git.
 
 ```bash
-python -m tests.test_final_rag
+git clone <repository-url>
+cd Tutorly
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
-The script discovers all subject folders under `data/sources/` and builds or updates their indexes. Existing indexes are reused when no source or indexing-configuration changes are detected.
+**Windows notes:**
+- Running natively on Windows is currently not supported: parts of the preparation
+  code use `fcntl`, which exists only on Linux and macOS. Use Docker on Windows.
+- `.gitattributes` keeps the bundled course files byte-exact. If **Python 1** or
+  **ML 1** reports `PREPARED_ARTIFACT_INVALID` on an older checkout, restore them once:
+  `Remove-Item -Recurse -Force data/sample_subjects; git checkout -- data/sample_subjects`
 
-## 5. Add Educational Sources
+### Preparing other subjects
 
-Add URLs to the relevant subject's urls.json file and place PDF or TXT files inside its files/ directory.
+Add URLs to a subject's `data/sources/<subject>/urls.json` and files to its
+`files/` folder (shared sources go in `data/sources/shared/`). Then use the
+sidebar's **Prepare subjects** panel, or run:
 
-Shared educational sources can be placed inside data/sources/shared/.
+```bash
+python -m orchestration.prepare <subject>            # in Docker: make prepare SUBJECT=<subject>
+python -m orchestration.prepare <subject> --status   # read-only progress check
+```
+
+Preparation makes many model calls and can take hours for large collections. It
+saves checkpoints, so running the same command again resumes where it stopped, as
+long as the model configuration is unchanged. See
+[SUBJECT_PREPARATION.md](SUBJECT_PREPARATION.md).
 
 ## 8. Environment Variables and API Keys
 
-API keys will be managed through environment variables and stored in a local .env file.
+Copy `.env.example` to `.env` and set at least one provider key. Never commit `.env`.
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Uses Gemini when set (takes priority over OpenRouter) |
+| `GEMINI_MODEL`, `GEMINI_TIMEOUT` | Gemini model and request timeout |
+| `OPENROUTER_API_KEY` | Used when no Gemini key is set |
+| `OPENROUTER_MODEL`, `OPENROUTER_REASONING_EFFORT`, `OPENROUTER_TIMEOUT` | OpenRouter model, reasoning and timeout |
+| `CONTEXT_*` | Token budgets for tutor chat context |
+| `TUTORLY_PREPARATION_WORKERS` | Parallel requests during preparation (default 4) |
+
+Restart the app after changing keys (`docker compose up -d` recreates the containers).
+Free-tier keys have request limits that quizzes, chat and especially preparation
+can reach. See [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md).
 
 ## 9. Development Workflow
 
-**The implementation order is:**
-
-Complete and validate the RAG knowledge base.
-
-Implement the Curriculum Agent.
-
-Implement the Question Generation Agent.
-
-Implement the Verification Agent.
-
-Implement the Assessment Engine.
-
-Implement the Tutor Agent.
-
-Implement the Adaptation Logic.
-
-Integrate the database and application interface.
-
-Test and evaluate the complete system.
-
-Each component should be developed and tested independently before integration.
-
+- Work on a feature branch and open a pull request into `main`.
+- GitHub Actions runs the regression tests on every push and pull request.
+- **Every push to `main` that passes the tests is deployed to production
+  automatically.** Only merge changes that are ready to go live.
+- Database changes must stay compatible with the previous release, because a
+  container rollback does not undo database migrations.
+- Run the tests locally inside Docker with `make test`, or a subset with
+  `docker compose run --rm --no-deps app python -m unittest tests.test_workflow`.
 
 ### Project: Tutorly – Adaptive AI Learning Agent
 ### Purpose: Personalized and adaptive AI-powered learning.
